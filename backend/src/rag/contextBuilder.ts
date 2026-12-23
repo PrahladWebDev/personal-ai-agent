@@ -2,20 +2,113 @@ import { Intent } from '../ai/intent';
 import { StructuredSection } from './promptBuilder';
 import * as kb from './knowledgeBase';
 
-function fmtDate(d: string | null | undefined) {
-  if (!d) return '';
-  return String(d).slice(0, 10);
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+/** '2025-03-17' -> '17 Mar 2025' */
+export function fmtDate(d: string | null | undefined): string {
+  const match = d?.match(/^(\d{4})-(\d{2})-(\d{2})/);
+  return match ? `${Number(match[3])} ${MONTHS[Number(match[2]) - 1]} ${match[1]}` : '';
+}
+
+const fmtMonth = (d: string | null | undefined) => fmtDate(d).replace(/^\d+ /, '');
+
+/** A job counts as current when it is marked so, or when it has no end date. */
+const isCurrentJob = (e: any) => Boolean(e.is_current) || (!e.end_date && Boolean(e.start_date));
+
+function jobRange(e: any): string {
+  const end = isCurrentJob(e) ? 'Present' : fmtDate(e.end_date);
+  return [fmtDate(e.start_date), end].filter(Boolean).join(' - ');
+}
+
+function educationLine(e: any): string {
+  const range = [fmtMonth(e.start_date), fmtMonth(e.end_date)].filter(Boolean).join(' - ');
+  const subject = [e.degree, e.field_of_study ? `in ${e.field_of_study}` : ''].filter(Boolean).join(' ');
+  return `${subject ? `${subject} at ` : ''}${e.institution}${range ? ` (${range})` : ''}`;
+}
+
+/** Total time worked, counted up to today, with overlapping jobs counted once. */
+export function totalExperience(jobs: any[], today = new Date()): string | null {
+  const spans = jobs
+    .filter((e) => e.start_date)
+    .map((e) => [Date.parse(e.start_date), isCurrentJob(e) ? today.getTime() : Date.parse(e.end_date)])
+    .filter(([start, end]) => end > start)
+    .sort((a, b) => a[0] - b[0]);
+  let total = 0;
+  let coveredUntil = 0;
+  for (const [start, end] of spans) {
+    total += Math.max(0, end - Math.max(start, coveredUntil));
+    coveredUntil = Math.max(coveredUntil, end);
+  }
+  const months = Math.floor(total / (30.4375 * 24 * 3600 * 1000));
+  if (months < 1) return null;
+  const years = Math.floor(months / 12);
+  return [years ? `${years} year${years > 1 ? 's' : ''}` : '', months % 12 ? `${months % 12} month${months % 12 > 1 ? 's' : ''}` : '']
+    .filter(Boolean)
+    .join(' ');
 }
 
 function projectLine(p: kb.UnifiedProject): string {
   const parts = [
     `- ${p.name}`,
     p.description ? `— ${p.description}` : '',
-    p.technologies.length ? `(Technologies: ${p.technologies.join(', ')})` : '',
-    p.githubUrl ? `[GitHub: ${p.githubUrl}]` : '',
-    p.liveUrl ? `[Live demo: ${p.liveUrl}]` : '',
+    p.technologies.length ? `(Technologies: ${p.technologies.slice(0, 8).join(', ')})` : '',
+    p.liveUrl ? `[Live: ${p.liveUrl}]` : '',
   ];
   return parts.filter(Boolean).join(' ');
+}
+
+function projectDetails(p: kb.UnifiedProject): string {
+  return [
+    p.description,
+    p.details && p.details !== p.description ? p.details : '',
+    p.features.length ? `Features:\n${p.features.map((f) => `- ${f}`).join('\n')}` : '',
+    p.technologies.length ? `Technologies: ${p.technologies.join(', ')}` : '',
+    p.liveUrl ? `Live: ${p.liveUrl}` : '',
+    p.githubUrl ? `GitHub: ${p.githubUrl}` : '',
+  ]
+    .filter(Boolean)
+    .join('\n');
+}
+
+/**
+ * The facts people ask about most, sent with every question. Because of
+ * this section a typo or an unusual wording that matches no intent rule
+ * still gets a correct answer instead of "I don't have that information".
+ */
+async function buildCoreFacts(projects: kb.UnifiedProject[]): Promise<StructuredSection> {
+  const [profile, personal, jobs, education, career, links] = await Promise.all([
+    kb.getProfile(false),
+    kb.getPersonalInfo(false),
+    kb.getExperience(false),
+    kb.getEducation(false),
+    kb.getCareerGoals(false),
+    kb.getSocialLinks(false),
+  ]);
+
+  const current = jobs.filter(isCurrentJob);
+  const previous = jobs.filter((e: any) => !isCurrentJob(e));
+  const experience = totalExperience(jobs);
+  const newest = kb.sortByNewest(projects)[0];
+
+  const lines = [
+    `Today's date: ${fmtDate(new Date().toISOString())}`,
+    profile?.name ? `Name: ${profile.name}` : '',
+    profile?.title ? `Title: ${profile.title}` : '',
+    profile?.short_bio ? `Summary: ${profile.short_bio}` : '',
+    profile?.location ? `Location: ${profile.location}` : '',
+    ...current.map((e: any) => `Current job: ${e.role} at ${e.company} (${jobRange(e)})`),
+    ...previous.map((e: any) => `Previous job: ${e.role} at ${e.company} (${jobRange(e)})`),
+    experience ? `Total professional experience as of today: ${experience}` : '',
+    ...education.map((e: any) => `Education: ${educationLine(e)}`),
+    personal?.languages?.length ? `Languages spoken: ${personal.languages.join(', ')}` : '',
+    career?.current_goal ? `Availability: ${career.current_goal}` : '',
+    projects.length ? `Projects (${projects.length} in total): ${projects.map((p) => p.name).join(', ')}` : '',
+    newest ? `Latest project: ${newest.name}` : '',
+    profile?.email ? `Email: ${profile.email}` : '',
+    ...links.map((l: any) => `${l.platform}: ${l.url}`),
+  ];
+
+  return { title: 'EXACT DATA: Core Facts', content: lines.filter(Boolean).join('\n') };
 }
 
 /**
@@ -25,62 +118,66 @@ function projectLine(p: kb.UnifiedProject): string {
  * states it is empty - the model is never left to guess why a section is
  * missing (see promptBuilder rule 2).
  */
-export async function buildStructuredContext(intent: Intent, question: string): Promise<StructuredSection[]> {
-  const sections: StructuredSection[] = [];
+export async function buildStructuredContext(
+  intent: Intent,
+  allProjects: kb.UnifiedProject[],
+  namedProjects: kb.UnifiedProject[]
+): Promise<StructuredSection[]> {
+  const sections: StructuredSection[] = [await buildCoreFacts(allProjects)];
 
-  // --- Projects / GitHub (with exact counts when asked) ---
-  if (intent.wantsProjects || intent.wantsGithub || intent.isBestOrStrongest) {
-    const allProjects = await kb.getUnifiedProjects(false);
+  // --- Projects the visitor named ---
+  for (const project of namedProjects) {
+    sections.push({ title: `Project: ${project.name}`, content: projectDetails(project) });
+  }
 
-    let projects = allProjects;
-    if (intent.technologyFilter) {
-      projects = kb.filterProjectsByTechnology(allProjects, intent.technologyFilter);
+  // --- Latest project, in full ---
+  if (intent.wantsLatestProject && !namedProjects.length) {
+    const recent = kb.sortByNewest(allProjects).slice(0, 3);
+    if (recent.length) {
+      sections.push({ title: `Latest project: ${recent[0].name}`, content: projectDetails(recent[0]) });
+      sections.push({ title: 'Other recent projects, newest first', content: recent.slice(1).map(projectLine).join('\n') || '(None.)' });
     }
-    if (intent.namedProjectQuery) {
-      const needle = intent.namedProjectQuery.toLowerCase();
-      const named = allProjects.filter((p) => p.name.toLowerCase().includes(needle));
-      if (named.length) projects = named;
-    }
+  }
 
-    if (intent.wantsProjectCount || intent.wantsProjectList) {
-      const counts = await kb.getProjectCounts(false);
-      sections.push({
-        title: 'EXACT DATA: Project Counts',
-        content: [
-          `Total unique projects (deduplicated across manually-added Projects and synced GitHub repositories): ${counts.totalUniqueProjects}`,
-          `Portfolio projects (manually documented, some may also be on GitHub): ${counts.portfolioProjects}`,
-          `GitHub-only repositories (synced from GitHub, not separately documented as a portfolio project): ${counts.githubOnlyRepositories}`,
-          `Total GitHub repositories synced (including ones not exposed to the AI): ${counts.totalGithubRepositoriesSynced}`,
-        ].join('\n'),
-      });
-    }
-
+  // --- Projects by technology / all projects (with exact counts when asked) ---
+  if (intent.wantsProjectCount) {
+    const counts = await kb.getProjectCounts(false, allProjects);
     sections.push({
-      title: intent.technologyFilter
-        ? `Projects using "${intent.technologyFilter}"`
-        : intent.namedProjectQuery
-        ? `Projects matching "${intent.namedProjectQuery}"`
-        : 'Projects (portfolio + GitHub, deduplicated)',
-      content: projects.length
-        ? projects.map(projectLine).join('\n')
-        : '(No matching projects were found.)',
+      title: 'EXACT DATA: Project Counts',
+      content: [
+        `Total projects: ${counts.totalUniqueProjects}`,
+        `Documented projects: ${counts.portfolioProjects}`,
+        `Other public GitHub repositories, not documented as projects: ${counts.githubOnlyRepositories}`,
+      ].join('\n'),
+    });
+  }
+
+  if (intent.technologyFilter) {
+    const matching = kb.filterProjectsByTechnology(allProjects, intent.technologyFilter);
+    sections.push({
+      title: `EXACT DATA: Projects using "${intent.technologyFilter}" (${matching.length})`,
+      content: matching.length ? matching.map(projectLine).join('\n') : `No project lists "${intent.technologyFilter}".`,
+    });
+  } else if ((intent.wantsProjects || intent.wantsGithub) && !namedProjects.length && !(intent.wantsLatestProject && !intent.wantsProjectList)) {
+    sections.push({
+      title: `All projects (${allProjects.length})`,
+      content: allProjects.length ? allProjects.map(projectLine).join('\n') : '(No projects are listed.)',
     });
   }
 
   // --- Skills / Tech stack ---
-  if (intent.wantsSkills) {
+  if (intent.wantsSkills && !(namedProjects.length && !intent.technologyFilter)) {
     const skills = await kb.getSkills(false);
+    const byCategory = new Map<string, string[]>();
+    for (const s of skills as any[]) {
+      const notes = [s.experience_level, s.years_experience ? `${s.years_experience} years` : ''].filter(Boolean).join(', ');
+      const category = s.category_name || 'Other';
+      byCategory.set(category, [...(byCategory.get(category) ?? []), notes ? `${s.name} [${notes}]` : s.name]);
+    }
     sections.push({
-      title: 'Skills & Technologies',
-      content: skills.length
-        ? skills
-            .map(
-              (s: any) =>
-                `- ${s.name}${s.category_name ? ` (${s.category_name})` : ''}${
-                  s.experience_level ? `, level: ${s.experience_level}` : ''
-                }${s.years_experience ? `, ${s.years_experience} yrs` : ''}`
-            )
-            .join('\n')
+      title: 'EXACT DATA: Skills & Technologies (complete list)',
+      content: byCategory.size
+        ? Array.from(byCategory, ([category, names]) => `- ${category}: ${names.join(', ')}`).join('\n')
         : 'No skills are currently listed in the profile.',
     });
   }
@@ -92,17 +189,17 @@ export async function buildStructuredContext(intent: Intent, question: string): 
       title: 'Work Experience',
       content: exp.length
         ? exp
-            .map((e: any) => {
-              const range = `${fmtDate(e.start_date) || '?'} - ${e.is_current ? 'Present' : fmtDate(e.end_date) || '?'}`;
-              return [
-                `- ${e.role} at ${e.company} (${range})`,
+            .map((e: any) =>
+              [
+                `- ${e.role} at ${e.company} (${jobRange(e)})`,
                 e.description ? `  ${e.description}` : '',
+                e.responsibilities?.length ? `  Responsibilities: ${e.responsibilities.join('; ')}` : '',
                 e.technologies?.length ? `  Technologies: ${e.technologies.join(', ')}` : '',
                 e.achievements?.length ? `  Achievements: ${e.achievements.join('; ')}` : '',
               ]
                 .filter(Boolean)
-                .join('\n');
-            })
+                .join('\n')
+            )
             .join('\n')
         : 'No work experience is currently listed in the profile.',
     });
@@ -114,12 +211,7 @@ export async function buildStructuredContext(intent: Intent, question: string): 
     sections.push({
       title: 'Education',
       content: edu.length
-        ? edu
-            .map(
-              (e: any) =>
-                `- ${e.degree || ''}${e.field_of_study ? ` in ${e.field_of_study}` : ''} at ${e.institution} (${fmtDate(e.start_date) || '?'} - ${fmtDate(e.end_date) || '?'})${e.description ? `\n  ${e.description}` : ''}`
-            )
-            .join('\n')
+        ? edu.map((e: any) => `- ${educationLine(e)}${e.description ? `\n  ${e.description}` : ''}`).join('\n')
         : 'No education history is currently listed in the profile.',
     });
   }
@@ -127,11 +219,8 @@ export async function buildStructuredContext(intent: Intent, question: string): 
   // --- Certifications ---
   if (intent.wantsCertifications) {
     const certs = await kb.getCertifications(false);
-    if (intent.wantsProjectCount || /how many/.test(question.toLowerCase())) {
-      sections.push({ title: 'EXACT DATA: Certification Count', content: `Total certifications: ${certs.length}` });
-    }
     sections.push({
-      title: 'Certifications',
+      title: `EXACT DATA: Certifications (${certs.length})`,
       content: certs.length
         ? certs
             .map(
@@ -139,7 +228,7 @@ export async function buildStructuredContext(intent: Intent, question: string): 
                 `- ${c.name} — ${c.issuing_organization}${c.issue_date ? ` (issued ${fmtDate(c.issue_date)})` : ''}${c.expiration_date ? `, expires ${fmtDate(c.expiration_date)}` : ''}${c.credential_url ? ` [${c.credential_url}]` : ''}`
             )
             .join('\n')
-        : "I don't currently have any certification information in my profile.",
+        : 'No certifications are currently listed in the profile.',
     });
   }
 
@@ -149,7 +238,9 @@ export async function buildStructuredContext(intent: Intent, question: string): 
     sections.push({
       title: 'Achievements & Awards',
       content: achievements.length
-        ? achievements.map((a: any) => `- ${a.title}${a.date ? ` (${fmtDate(a.date)})` : ''}${a.description ? `: ${a.description}` : ''}`).join('\n')
+        ? achievements
+            .map((a: any) => `- ${a.title}${a.date ? ` (${fmtDate(a.date)})` : ''}${a.description ? `: ${a.description}` : ''}${a.url ? ` [${a.url}]` : ''}`)
+            .join('\n')
         : 'No additional achievements or awards are currently listed.',
     });
   }
@@ -166,61 +257,43 @@ export async function buildStructuredContext(intent: Intent, question: string): 
                 `- ${s.name}: ${s.short_description || ''}${s.technologies?.length ? ` (Technologies: ${s.technologies.join(', ')})` : ''}${s.availability ? ` [Availability: ${s.availability}]` : ''}`
             )
             .join('\n')
-        : "My profile doesn't currently contain information about services I offer.",
+        : 'No separate services are listed. See "Availability" and the contact details in Core Facts.',
     });
   }
 
   // --- Personal / About ---
   if (intent.wantsPersonal) {
-    const personal = await kb.getPersonalInfo(false);
-    const profile = await kb.getProfile(false);
-    const lines: string[] = [];
-    if (profile) {
-      lines.push(`${profile.name || ''} - ${profile.title || ''}`.trim());
-      if (profile.short_bio) lines.push(profile.short_bio);
-    }
-    if (personal) {
-      if (personal.short_introduction) lines.push(personal.short_introduction);
-      if (personal.detailed_biography) lines.push(personal.detailed_biography);
-      if (personal.interests) lines.push(`Interests: ${personal.interests}`);
-      if (personal.hobbies) lines.push(`Hobbies: ${personal.hobbies}`);
-      if (personal.languages?.length) lines.push(`Languages: ${personal.languages.join(', ')}`);
-      if (personal.personal_goals) lines.push(`Personal goals: ${personal.personal_goals}`);
-    }
+    const [personal, profile] = await Promise.all([kb.getPersonalInfo(false), kb.getProfile(false)]);
+    const lines = [
+      profile?.long_bio,
+      profile?.current_focus ? `Current focus: ${profile.current_focus}` : '',
+      personal?.detailed_biography,
+      personal?.interests ? `Interests: ${personal.interests}` : '',
+      personal?.hobbies ? `Hobbies: ${personal.hobbies}` : '',
+      personal?.personal_goals ? `Personal goals: ${personal.personal_goals}` : '',
+      personal?.other_information,
+    ].filter(Boolean);
     sections.push({
       title: 'Personal / About',
-      content: lines.length ? lines.join('\n') : "I don't currently have personal/about information in my profile beyond the basics.",
+      content: lines.length ? lines.join('\n') : 'No personal information is listed beyond the core facts.',
     });
   }
 
   // --- Career goals ---
   if (intent.wantsCareer) {
     const career = await kb.getCareerGoals(false);
+    const lines = career
+      ? [
+          career.current_goal ? `Current goal: ${career.current_goal}` : '',
+          career.target_roles?.length ? `Target roles: ${career.target_roles.join(', ')}` : '',
+          career.currently_learning?.length ? `Currently learning: ${career.currently_learning.join(', ')}` : '',
+          career.future_goals ? `Future goals: ${career.future_goals}` : '',
+          career.preferred_work_type ? `Preferred work type: ${career.preferred_work_type}` : '',
+        ].filter(Boolean)
+      : [];
     sections.push({
       title: 'Career Goals',
-      content: career
-        ? [
-            career.current_goal ? `Current goal: ${career.current_goal}` : '',
-            career.target_roles?.length ? `Target roles: ${career.target_roles.join(', ')}` : '',
-            career.currently_learning?.length ? `Currently learning: ${career.currently_learning.join(', ')}` : '',
-            career.future_goals ? `Future goals: ${career.future_goals}` : '',
-            career.preferred_work_type ? `Preferred work type: ${career.preferred_work_type}` : '',
-          ]
-            .filter(Boolean)
-            .join('\n') || "I don't currently have career goal information in my profile."
-        : "I don't currently have career goal information in my profile.",
-    });
-  }
-
-  // --- Contact / social links ---
-  if (intent.wantsContact || intent.wantsSocialLinks) {
-    const [profile, links] = await Promise.all([kb.getProfile(false), kb.getSocialLinks(false)]);
-    const lines: string[] = [];
-    if (profile?.email) lines.push(`Email: ${profile.email}`);
-    for (const l of links) lines.push(`${l.platform}: ${l.url}`);
-    sections.push({
-      title: 'Contact & Links',
-      content: lines.length ? lines.join('\n') : "I don't currently have public contact information available.",
+      content: lines.length ? lines.join('\n') : 'No career goals are currently listed in the profile.',
     });
   }
 

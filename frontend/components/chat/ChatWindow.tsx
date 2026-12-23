@@ -69,6 +69,12 @@ export function ChatWindow({ agentName }: { agentName: string }) {
   const conversationIdRef = useRef<string>(uid());
   const lastQuestionRef = useRef<string>('');
   const [hydrated, setHydrated] = useState(false);
+  const bottomRef = useRef<HTMLDivElement>(null);
+
+  // Keep the newest answer in view while it streams in.
+  useEffect(() => {
+    bottomRef.current?.scrollIntoView({ block: 'end' });
+  }, [messages]);
 
   // Rehydrate from localStorage once, on mount (client-only — avoids SSR mismatch).
   useEffect(() => {
@@ -197,6 +203,7 @@ export function ChatWindow({ agentName }: { agentName: string }) {
             <MessageBubble key={m.id} message={m} onRegenerate={m.role === 'assistant' && !m.isStreaming ? regenerateLast : undefined} />
           ))}
           {error && <p className="text-sm text-red-500 text-center">{error}</p>}
+          <div ref={bottomRef} />
         </div>
       )}
 

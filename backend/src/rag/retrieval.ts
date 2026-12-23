@@ -61,6 +61,7 @@ export async function retrieveRelevantChunks(
       sourceId: r.source_id,
       category: r.category,
       label: labelFor(r.source_type, r.metadata),
+      similarity: Number(r.similarity),
     }));
 }
 

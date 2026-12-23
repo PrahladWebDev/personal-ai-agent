@@ -50,7 +50,7 @@ personal-ai-agent/
 ├── backend/             Express API, RAG pipeline, AI provider
 ├── database/
 │   ├── migrations/      Numbered, idempotent .sql files
-│   └── seed/            Placeholder seed data
+│   └── seed/            knowledge.json: the facts the agent knows, seeded on every deploy
 ├── nginx/                nginx.conf (reverse proxy + SSE + TLS)
 ├── scripts/backup-db.sh
 ├── docker-compose.yml
@@ -98,6 +98,7 @@ See `.env.example` for the full list. The important ones:
 | `DATABASE_URL` | Postgres connection string |
 | `JWT_SECRET` | Long random string signing admin session cookies |
 | `GROQ_API_KEY` / `GROQ_MODEL` | Chat generation. Use a currently-supported model — check https://console.groq.com/docs/models rather than hardcoding one that may be deprecated. |
+| `GROQ_FALLBACK_MODELS` | Models to try, in order, when the main one is rate limited, retired or returns nothing |
 | `EMBEDDING_MODEL` | Local embedding model (default: `Xenova/all-MiniLM-L6-v2`) |
 | `GITHUB_TOKEN` | Optional, raises GitHub API rate limits during sync |
 | `CHAT_RATE_LIMIT_PER_MIN` | Public chat rate limiting |
@@ -110,8 +111,9 @@ Never commit `.env` — it's already in `.gitignore`.
 The `postgres` service in `docker-compose.yml` uses the `ankane/pgvector` image,
 which ships PostgreSQL with the `vector` extension pre-installed. Migrations
 (`database/migrations/*.sql`) create the extension and every table, including
-the `document_chunks` table with an `ivfflat` cosine-distance index for
-similarity search. Migrations run automatically on backend container start
+the `document_chunks` table. Similarity search is an exact scan: with a few
+hundred chunks it takes milliseconds and, unlike an `ivfflat` index on a table
+this small, never misses a match. Migrations run automatically on backend container start
 (idempotent — tracked in a `schema_migrations` table).
 
 ## 8. Groq Setup
@@ -150,16 +152,28 @@ docker compose exec backend node dist/database/createAdmin.js you@example.com "S
 
 Then log in at `https://yourdomain.com/admin`.
 
-Seed placeholder data (optional, safe to skip if you'd rather start from the
-admin dashboard with a blank slate):
+### Updating what the agent knows
+
+Edit `database/seed/knowledge.json` and push to `main`. The deploy workflow
+runs the seed by itself. To run it by hand on the server:
 
 ```bash
-docker compose exec backend sh -c "cd .. && node -e \"require('ts-node/register'); require('./database/seed/seed.ts')\""
+docker compose exec -T backend node dist/database/seedKnowledge.js
 ```
 
-(Simplest in practice: just fill in Profile / Skills / Experience / Projects
-directly from `/admin` — the seed script only exists to avoid a totally empty
-first-run screen.)
+- The file is checked first. If something is wrong (a missing field, a bad
+  date), the deploy log says what and nothing is written.
+- Items that did not change in the file are skipped, so edits made in `/admin`
+  stay until you change the same item in the file. Add `--force` to write every
+  item again.
+- A matching row that already exists is updated, not duplicated. An item you
+  remove from the file is removed from the database. Rows you added only in
+  `/admin` are never deleted.
+- It also syncs the public GitHub repositories of `githubUsername`. Repos listed
+  under a project's `extraRepos` count as part of that project, and `ignoreRepos`
+  are left out.
+- Projects are listed newest first.
+- Everything in the file can be shown to visitors. Keep private facts out of it.
 
 ## 11. Nginx + Domain + HTTPS
 
@@ -223,7 +237,7 @@ gunzip -c backups/backup-<timestamp>.sql.gz | docker compose exec -T postgres ps
 - [x] Upload and index documents (PDF/DOCX/TXT/MD) with live status
 - [x] Sync GitHub, review repos, opt individual repos into public knowledge
 - [x] Ask the public agent questions and get answers grounded in the DB
-- [x] Source cards shown per answer
+- [x] Sources saved with each answer in the database (not shown to visitors)
 - [x] Private knowledge never reaches the public agent (server-enforced)
 - [x] Unknown questions get an honest "not enough information" refusal
 - [x] Prompt-injection attempts are refused

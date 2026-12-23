@@ -18,7 +18,11 @@ async function getEmbedder() {
     embedderPromise = (async () => {
       const { pipeline } = await import('@xenova/transformers');
       return pipeline('feature-extraction', env.embeddingModel);
-    })();
+    })().catch((err) => {
+      // Don't cache a failed model download, or every later call fails too.
+      embedderPromise = null;
+      throw err;
+    });
   }
   return embedderPromise;
 }

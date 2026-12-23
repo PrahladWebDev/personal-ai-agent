@@ -1,4 +1,6 @@
+import { createHash } from 'crypto';
 import { pool } from '../database/pool';
+import { env } from '../config/env';
 import { chunkText } from './chunker';
 import { getEmbeddings, toVectorLiteral } from '../ai/embeddings';
 
@@ -28,32 +30,50 @@ export async function indexKnowledgeItem(params: {
 }) {
   const { sourceType, sourceId, name, text, visibility, category } = params;
 
-  // Re-index from scratch: simplest way to keep chunk count correct on edit.
-  await pool.query('DELETE FROM document_chunks WHERE source_type = $1 AND source_id = $2', [
-    sourceType,
-    sourceId,
-  ]);
-
   const cleaned = text.trim();
-  if (!cleaned) return;
+  if (!cleaned) return deindexKnowledgeItem(sourceType, sourceId);
 
+  // Embedding is the slow part, so skip items that have not changed. This
+  // is what keeps the seed step of a deploy short.
+  const hash = createHash('sha256')
+    .update(JSON.stringify([env.embeddingModel, name, cleaned, visibility, category ?? null]))
+    .digest('hex');
+  const { rows: unchanged } = await pool.query(
+    `SELECT 1 FROM document_chunks WHERE source_type = $1 AND source_id = $2 AND metadata->>'hash' = $3 LIMIT 1`,
+    [sourceType, sourceId, hash]
+  );
+  if (unchanged.length) return;
+
+  // Embed first, then swap old chunks for new ones in one transaction: a
+  // failed embedding must not leave the item without any chunks.
   const chunks = chunkText(cleaned, 800, 100);
   const embeddings = await getEmbeddings(chunks);
 
-  for (let i = 0; i < chunks.length; i++) {
-    await pool.query(
-      `INSERT INTO document_chunks (content, embedding, source_type, source_id, category, visibility, metadata)
-       VALUES ($1, $2::vector, $3, $4, $5, $6, $7)`,
-      [
-        chunks[i],
-        toVectorLiteral(embeddings[i]),
-        sourceType,
-        sourceId,
-        category ?? null,
-        visibility,
-        JSON.stringify({ name, chunkIndex: i }),
-      ]
-    );
+  const client = await pool.connect();
+  try {
+    await client.query('BEGIN');
+    await client.query('DELETE FROM document_chunks WHERE source_type = $1 AND source_id = $2', [sourceType, sourceId]);
+    for (let i = 0; i < chunks.length; i++) {
+      await client.query(
+        `INSERT INTO document_chunks (content, embedding, source_type, source_id, category, visibility, metadata)
+         VALUES ($1, $2::vector, $3, $4, $5, $6, $7)`,
+        [
+          chunks[i],
+          toVectorLiteral(embeddings[i]),
+          sourceType,
+          sourceId,
+          category ?? null,
+          visibility,
+          JSON.stringify({ name, chunkIndex: i, hash }),
+        ]
+      );
+    }
+    await client.query('COMMIT');
+  } catch (err) {
+    await client.query('ROLLBACK');
+    throw err;
+  } finally {
+    client.release();
   }
 }
 

@@ -10,7 +10,7 @@
     "start": "node dist/server.js",
     "migrate": "ts-node src/database/migrate.ts",
     "create-admin": "ts-node src/database/createAdmin.ts",
-    "seed": "ts-node ../database/seed/seed.ts",
+    "seed": "ts-node src/database/seedKnowledge.ts",
     "test": "jest"
   },
   "dependencies": {

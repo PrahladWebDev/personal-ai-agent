@@ -1,5 +1,6 @@
 import { pool } from '../database/pool';
 import { env } from '../config/env';
+import { logger } from '../utils/logger';
 import { ApiError } from '../middleware/errorHandler';
 import { indexKnowledgeItem, deindexKnowledgeItem } from '../rag/indexer';
 
@@ -95,9 +96,13 @@ export async function syncGithubRepos(username: string): Promise<{ synced: numbe
         (github_id, name, full_name, description, readme, languages, topics, url, homepage, stars, forks, is_included, repo_created_at, repo_updated_at, synced_at)
        VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14, now())
        ON CONFLICT (github_id) DO UPDATE SET
+        name = EXCLUDED.name,
+        full_name = EXCLUDED.full_name,
+        url = EXCLUDED.url,
+        homepage = EXCLUDED.homepage,
         description = EXCLUDED.description,
-        readme = EXCLUDED.readme,
-        languages = EXCLUDED.languages,
+        readme = CASE WHEN $15::boolean THEN EXCLUDED.readme ELSE github_repositories.readme END,
+        languages = CASE WHEN $16::boolean THEN EXCLUDED.languages ELSE github_repositories.languages END,
         topics = EXCLUDED.topics,
         stars = EXCLUDED.stars,
         forks = EXCLUDED.forks,
@@ -109,8 +114,8 @@ export async function syncGithubRepos(username: string): Promise<{ synced: numbe
         repo.name,
         repo.full_name,
         repo.description,
-        readme,
-        JSON.stringify(languages),
+        readme ?? null,
+        JSON.stringify(languages ?? {}),
         repo.topics || [],
         repo.html_url,
         repo.homepage,
@@ -119,6 +124,8 @@ export async function syncGithubRepos(username: string): Promise<{ synced: numbe
         isIncluded,
         repo.created_at,
         repo.updated_at,
+        readme !== undefined,
+        languages !== undefined,
       ]
     );
     const saved = rows[0];
@@ -130,14 +137,19 @@ export async function syncGithubRepos(username: string): Promise<{ synced: numbe
     // just brand new ones (spec: "Existing repositories should also be
     // able to become AI knowledge after running sync again.").
     if (saved.is_included) {
-      await indexKnowledgeItem({
-        sourceType: 'project',
-        sourceId: saved.id,
-        name: saved.name,
-        text: buildRepoIndexText(saved),
-        visibility: 'public',
-      });
-      indexed += 1;
+      try {
+        await indexKnowledgeItem({
+          sourceType: 'project',
+          sourceId: saved.id,
+          name: saved.name,
+          text: buildRepoIndexText(saved),
+          visibility: 'public',
+        });
+        indexed += 1;
+      } catch (err) {
+        // The repo itself is saved; the next sync indexes it.
+        logger.warn('Could not index repository', { repo: saved.full_name, error: (err as Error).message });
+      }
     } else {
       await deindexKnowledgeItem('project', saved.id);
     }
@@ -146,16 +158,19 @@ export async function syncGithubRepos(username: string): Promise<{ synced: numbe
   return { synced, indexed };
 }
 
-async function fetchReadme(fullName: string): Promise<string | null> {
+// Both return undefined when GitHub refused or failed (rate limit, outage),
+// so a bad moment at GitHub never wipes data that was synced before.
+async function fetchReadme(fullName: string): Promise<string | null | undefined> {
   const res = await fetch(`${GITHUB_API}/repos/${fullName}/readme`, {
     headers: { ...authHeaders(), Accept: 'application/vnd.github.raw+json' },
   });
-  if (!res.ok) return null;
+  if (res.status === 404) return null;
+  if (!res.ok) return undefined;
   return res.text();
 }
 
-async function fetchLanguages(fullName: string): Promise<Record<string, number>> {
+async function fetchLanguages(fullName: string): Promise<Record<string, number> | undefined> {
   const res = await fetch(`${GITHUB_API}/repos/${fullName}/languages`, { headers: authHeaders() });
-  if (!res.ok) return {};
+  if (!res.ok) return undefined;
   return (await res.json()) as Record<string, number>;
 }

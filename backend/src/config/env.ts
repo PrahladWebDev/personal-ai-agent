@@ -19,7 +19,12 @@ export const env = {
   cookieSecure: (process.env.COOKIE_SECURE || 'true') === 'true',
 
   groqApiKey: process.env.GROQ_API_KEY || '',
-  groqModel: process.env.GROQ_MODEL || 'qwen/qwen3-32b',
+  groqModel: process.env.GROQ_MODEL || 'openai/gpt-oss-120b',
+  // Tried in order when the main model is rate limited, retired or returns nothing.
+  groqFallbackModels: (process.env.GROQ_FALLBACK_MODELS ?? 'openai/gpt-oss-120b,openai/gpt-oss-20b')
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean),
 
   embeddingModel: process.env.EMBEDDING_MODEL || 'Xenova/all-MiniLM-L6-v2',
   embeddingDim: parseInt(process.env.EMBEDDING_DIM || '384', 10),

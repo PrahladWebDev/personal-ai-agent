@@ -1,4 +1,5 @@
 import { pool } from '../database/pool';
+import { technologyMatcher } from '../ai/intent';
 
 /**
  * Structured, deterministic access to every admin-managed knowledge
@@ -19,6 +20,9 @@ export interface UnifiedProject {
   id: string;
   name: string;
   description: string | null;
+  details: string | null;
+  features: string[];
+  aliases: string[];
   technologies: string[];
   githubUrl: string | null;
   liveUrl: string | null;
@@ -28,6 +32,14 @@ export interface UnifiedProject {
   status: string | null;
   source: 'manual' | 'github' | 'manual+github';
   updatedAt: string | null;
+  /** When the GitHub repository was created; used to answer "latest project". */
+  createdAt: string | null;
+}
+
+/** "https://github.com/Me/Repo.git/" -> "me/repo" */
+export function repoKey(url: string | null | undefined): string | null {
+  const match = url?.match(/github\.com\/([^/]+)\/([^/?#]+)/i);
+  return match ? `${match[1]}/${match[2].replace(/\.git$/, '')}`.toLowerCase() : null;
 }
 
 function vis(includePrivate: boolean) {
@@ -55,7 +67,7 @@ export async function getSkills(includePrivate = false) {
   const { rows } = await pool.query(
     `SELECT s.*, c.name AS category_name FROM skills s
      LEFT JOIN skill_categories c ON c.id = s.category_id
-     WHERE 1=1 ${vis(includePrivate)}
+     WHERE 1=1 ${includePrivate ? '' : "AND s.visibility = 'public'"}
      ORDER BY c.display_order ASC NULLS LAST, s.display_order ASC`
   );
   return rows;
@@ -145,30 +157,37 @@ export async function getUnifiedProjects(includePrivate = false): Promise<Unifie
   ]);
 
   const ids = projects.map((p: any) => p.id);
-  const { rows: techRows } = ids.length
-    ? await pool.query('SELECT * FROM project_technologies WHERE project_id = ANY($1)', [ids])
-    : { rows: [] as any[] };
+  const [{ rows: techRows }, { rows: featureRows }] = await Promise.all([
+    pool.query('SELECT * FROM project_technologies WHERE project_id = ANY($1)', [ids]),
+    pool.query('SELECT * FROM project_features WHERE project_id = ANY($1) ORDER BY display_order ASC', [ids]),
+  ]);
 
   const usedRepoIds = new Set<string>();
   const unified: UnifiedProject[] = [];
 
   for (const p of projects) {
     const technologies = techRows.filter((t: any) => t.project_id === p.id).map((t: any) => t.technology);
-    let matchedRepo = repos.find((r: any) => r.id === p.github_repo_id);
-    if (!matchedRepo && p.github_url) {
-      matchedRepo = repos.find(
-        (r: any) => r.url === p.github_url || p.github_url.includes(r.full_name)
-      );
-    }
+    // Compare whole owner/repo names: a plain "includes" check would match
+    // "gathalok" against ".../gathalok-app".
+    const key = repoKey(p.github_url);
+    const matchedRepo =
+      repos.find((r: any) => r.id === p.github_repo_id) ||
+      (key ? repos.find((r: any) => r.full_name.toLowerCase() === key) : undefined);
     if (matchedRepo) usedRepoIds.add(matchedRepo.id);
+    // Extra repos of the same project (its mobile or desktop app) are not
+    // projects of their own.
+    repos.filter((r: any) => r.linked_project_id === p.id).forEach((r: any) => usedRepoIds.add(r.id));
 
     unified.push({
       id: p.id,
       name: p.name,
       description: p.short_description || p.detailed_description,
-      technologies: matchedRepo
-        ? Array.from(new Set([...technologies, ...Object.keys(matchedRepo.languages || {})]))
-        : technologies,
+      details: p.detailed_description,
+      features: featureRows.filter((f: any) => f.project_id === p.id).map((f: any) => f.feature),
+      aliases: p.aliases || [],
+      // GitHub's language list (Shell, Dockerfile, ...) is only a stand-in
+      // for a project that has no technologies filled in.
+      technologies: technologies.length ? technologies : Object.keys(matchedRepo?.languages || {}),
       githubUrl: p.github_url || matchedRepo?.url || null,
       liveUrl: p.live_url,
       documentationUrl: p.documentation_url,
@@ -177,6 +196,7 @@ export async function getUnifiedProjects(includePrivate = false): Promise<Unifie
       status: p.status,
       source: matchedRepo ? 'manual+github' : 'manual',
       updatedAt: p.updated_at,
+      createdAt: matchedRepo?.repo_created_at ?? null,
     });
   }
 
@@ -186,6 +206,9 @@ export async function getUnifiedProjects(includePrivate = false): Promise<Unifie
       id: r.id,
       name: r.name,
       description: r.description,
+      details: null,
+      features: [],
+      aliases: [],
       technologies: [...(r.topics || []), ...Object.keys(r.languages || {})],
       githubUrl: r.url,
       liveUrl: r.homepage || null,
@@ -195,20 +218,27 @@ export async function getUnifiedProjects(includePrivate = false): Promise<Unifie
       status: null,
       source: 'github',
       updatedAt: r.repo_updated_at,
+      createdAt: r.repo_created_at,
     });
   }
 
   return unified;
 }
 
-/** Filters the unified project list by a technology keyword (case-insensitive substring match). */
+/** Projects that use a technology, matched on whole words ("java" is not "javascript"). */
 export function filterProjectsByTechnology(projects: UnifiedProject[], tech: string): UnifiedProject[] {
-  const needle = tech.toLowerCase();
-  return projects.filter((p) => p.technologies.some((t) => t.toLowerCase().includes(needle)));
+  const matches = technologyMatcher(tech);
+  return projects.filter((p) => matches(p.technologies, `${p.name} ${p.description ?? ''}`));
 }
 
-export async function getProjectCounts(includePrivate = false) {
-  const unified = await getUnifiedProjects(includePrivate);
+/** Newest first by repository date; projects without one keep their listed order at the end. */
+export function sortByNewest(projects: UnifiedProject[]): UnifiedProject[] {
+  const time = (p: UnifiedProject) => (p.createdAt ? new Date(p.createdAt).getTime() : 0);
+  return [...projects].sort((a, b) => time(b) - time(a));
+}
+
+export async function getProjectCounts(includePrivate = false, loaded?: UnifiedProject[]) {
+  const unified = loaded ?? (await getUnifiedProjects(includePrivate));
   const { rows: repoCountRows } = await pool.query('SELECT COUNT(*) FROM github_repositories');
   const manual = unified.filter((p) => p.source !== 'github').length;
   const githubOnly = unified.filter((p) => p.source === 'github').length;

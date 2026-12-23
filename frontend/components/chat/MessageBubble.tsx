@@ -2,7 +2,6 @@ import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { Copy, RefreshCcw } from 'lucide-react';
 import type { ChatMessage } from '@/types';
-import { SourceCard } from './SourceCard';
 
 export function MessageBubble({
   message,
@@ -27,7 +26,9 @@ export function MessageBubble({
             <p>{message.content}</p>
           ) : (
             <div className="markdown-body">
-              <ReactMarkdown remarkPlugins={[remarkGfm]}>{message.content || (message.isStreaming ? '…' : '')}</ReactMarkdown>
+              <ReactMarkdown remarkPlugins={[remarkGfm]}>
+                {message.content || (message.isStreaming ? '…' : 'No answer came back. Please ask again.')}
+              </ReactMarkdown>
             </div>
           )}
         </div>
@@ -45,14 +46,6 @@ export function MessageBubble({
                 <RefreshCcw size={12} /> Regenerate
               </button>
             )}
-          </div>
-        )}
-
-        {!isUser && message.sources && message.sources.length > 0 && (
-          <div className="mt-2 grid grid-cols-1 sm:grid-cols-2 gap-2">
-            {message.sources.map((s, i) => (
-              <SourceCard key={`${s.sourceType}-${s.sourceId}-${i}`} source={s} />
-            ))}
           </div>
         )}
       </div>

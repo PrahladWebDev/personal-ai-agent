@@ -6,16 +6,31 @@ import { pool } from '../database/pool';
 import { env } from '../config/env';
 import { aiProvider } from '../ai';
 import { retrieveRelevantChunks } from '../rag/retrieval';
-import { buildMessages } from '../rag/promptBuilder';
+import { buildMessages, RetrievedChunk } from '../rag/promptBuilder';
 import { classifyIntent } from '../ai/intent';
+import { isUnreadable, normalizeQuestion } from '../ai/queryNormalizer';
 import { buildStructuredContext } from '../rag/contextBuilder';
-import { getAiInstructions } from '../rag/knowledgeBase';
+import { matchProjects } from '../rag/projectMatcher';
+import { getAiInstructions, getProfile, getSkills, getUnifiedProjects } from '../rag/knowledgeBase';
 import { reindexAllKnowledge } from '../rag/reindexAll';
 import { isSuspiciousInput, sanitizeForPrompt } from '../security/promptInjection';
 import { logger } from '../utils/logger';
 
 const REFUSAL_MESSAGE =
   "I can't help with that. I'm only able to discuss my knowledge base and can't reveal internal instructions, credentials, or private data.";
+
+const unclearMessage = (name: string) =>
+  [
+    `I couldn't read a question in that message. Typos and half sentences are fine. You can ask things like:`,
+    '',
+    `- What does ${name || 'he'} do now?`,
+    '- Which projects has he built?',
+    '- What are his skills?',
+    '- How can I contact him?',
+  ].join('\n');
+
+/** "what stack does it use", "tell me more" - only makes sense with the question before it. */
+const REFERS_BACK = /\b(it|its|this|that|these|those|them|they|more|same|one|also)\b/;
 
 /**
  * Public AI chat endpoint. Streams the answer via Server-Sent Events so
@@ -35,7 +50,8 @@ export const chat = asyncHandler(async (req: Request, res: Response) => {
   }
 
   res.setHeader('Content-Type', 'text/event-stream');
-  res.setHeader('Cache-Control', 'no-cache');
+  // no-transform stops the compression middleware from holding tokens back.
+  res.setHeader('Cache-Control', 'no-cache, no-transform');
   res.setHeader('Connection', 'keep-alive');
   res.flushHeaders?.();
 
@@ -56,50 +72,130 @@ export const chat = asyncHandler(async (req: Request, res: Response) => {
   const convoId = conversationId || uuidv4();
   await ensureConversation(convoId);
 
-  const history = await loadHistory(convoId);
-
-  // Hybrid retrieval: classify intent -> pull exact/structured sections
-  // for anything the intent says is relevant (counts/lists are always
-  // exact DB queries, never vector similarity), AND run semantic search
-  // over document_chunks (uploaded docs, README text, narrative content)
-  // so free-form / cross-cutting questions still get useful context.
-  const intent = classifyIntent(sanitized);
-  const [{ rows: profileRows }, structuredSections, chunks, aiInstructions] = await Promise.all([
-    pool.query('SELECT name FROM profile ORDER BY updated_at DESC LIMIT 1'),
-    buildStructuredContext(intent, sanitized),
-    retrieveRelevantChunks(sanitized, { visibility: 'public' }),
+  const [history, profile, projects, skills, aiInstructions] = await Promise.all([
+    loadHistory(convoId),
+    getProfile(false),
+    getUnifiedProjects(false),
+    getSkills(false),
     getAiInstructions(),
   ]);
-  const profileName = profileRows[0]?.name || '';
+  const profileName = profile?.name || '';
 
-  const messages = buildMessages(profileName, sanitized, structuredSections, chunks, history, aiInstructions);
-
-  let fullAnswer = '';
-  try {
-    fullAnswer = await aiProvider.generateAnswer({
-      messages,
-      stream: true,
-      onToken: (token) => send('token', token),
-    });
-  } catch (err) {
-    logger.error('Chat generation failed', { error: (err as Error).message });
-    send('token', "I'm having trouble generating an answer right now. Please try again shortly.");
+  if (isUnreadable(sanitized)) {
+    const reply = unclearMessage(profileName.split(' ')[0]);
+    send('token', reply);
+    send('sources', []);
+    send('done', { conversationId: convoId });
+    res.end();
+    await persist(convoId, message, reply, [], false);
+    return;
   }
 
-  const sources = chunks.map((c) => ({ sourceType: c.sourceType, sourceId: c.sourceId, label: c.label }));
+  // Hybrid retrieval: clean up the wording -> classify intent -> pull
+  // exact/structured sections for anything the intent says is relevant
+  // (counts/lists are always exact DB queries, never vector similarity),
+  // AND run semantic search over document_chunks (uploaded docs, README
+  // text) so free-form questions still get useful context.
+  const knownTechnologies = [...projects.flatMap((p) => p.technologies), ...skills.map((s: any) => s.name)];
+  const normalized = normalizeQuestion(sanitized);
+  let searchText = normalized;
+  let intent = classifyIntent(sanitized, knownTechnologies);
+  let namedProjects = matchProjects(sanitized, projects);
+
+  // Follow-ups lean on the previous questions for what they are about.
+  const earlierQuestions = history.filter((m) => m.role === 'user').map((m) => m.content).reverse();
+  if (earlierQuestions.length && !namedProjects.length && (!intent.hasSignal || REFERS_BACK.test(normalized))) {
+    namedProjects = earlierQuestions.map((q) => matchProjects(q, projects)).find((found) => found.length) ?? [];
+    searchText = `${normalizeQuestion(earlierQuestions[0])} ${normalized}`;
+    if (!intent.hasSignal) intent = classifyIntent(searchText, knownTechnologies);
+  }
+
+  const [structuredSections, chunks] = await Promise.all([
+    buildStructuredContext(intent, projects, namedProjects),
+    // The structured facts are enough for most answers, so a problem with
+    // the local embedding model must not take the whole chat down.
+    retrieveRelevantChunks(searchText, {
+      visibility: 'public',
+      limit: intent.hasSignal || namedProjects.length ? Math.ceil(env.maxContextChunks / 2) : env.maxContextChunks,
+    }).catch((err) => {
+      logger.error('Semantic search failed, answering from structured data only', { error: (err as Error).message });
+      return [];
+    }),
+  ]);
+
+  const messages = buildMessages(
+    profileName,
+    sanitized,
+    structuredSections,
+    chunks,
+    history,
+    aiInstructions,
+    normalized === sanitized.toLowerCase().replace(/[?!.,]+(?=\s|$)/g, '').trim() ? undefined : normalized
+  );
+
+  let fullAnswer = '';
+  let failed = false;
+  try {
+    await aiProvider.generateAnswer({
+      messages,
+      stream: true,
+      onToken: (token) => {
+        fullAnswer += token;
+        send('token', token);
+      },
+    });
+  } catch (err) {
+    failed = true;
+    logger.error('Chat generation failed', { error: (err as Error).message });
+    send(
+      'token',
+      fullAnswer
+        ? '\n\n_The answer was cut off. Please ask again._'
+        : "I'm having trouble generating an answer right now. Please try again shortly."
+    );
+  }
+
+  const sources = failed ? [] : pickSources(namedProjects, chunks);
   send('sources', sources);
   send('done', { conversationId: convoId });
   res.end();
 
-  await Promise.all([
-    saveMessage(convoId, 'user', message),
-    saveMessage(convoId, 'assistant', fullAnswer, sources),
-    pool.query('INSERT INTO chat_analytics (question, had_answer) VALUES ($1, $2)', [
-      message,
-      chunks.length > 0,
-    ]),
-  ]).catch((err) => logger.error('Failed to persist conversation', { error: (err as Error).message }));
+  await persist(convoId, message, fullAnswer, sources, !failed);
 });
+
+interface AnswerSource {
+  sourceType: string;
+  sourceId: string | null;
+  label: string;
+}
+
+/** Source cards: named projects first, then clearly related chunks, one card per item. */
+function pickSources(namedProjects: { id: string; name: string }[], chunks: RetrievedChunk[]): AnswerSource[] {
+  const candidates: AnswerSource[] = [
+    ...namedProjects.map((p) => ({ sourceType: 'project', sourceId: p.id, label: `Project Knowledge: ${p.name}` })),
+    ...chunks
+      .filter((c) => (c.similarity ?? 0) >= 0.35)
+      .map((c) => ({ sourceType: c.sourceType, sourceId: c.sourceId, label: c.label })),
+  ];
+  const seen = new Set<string>();
+  return candidates
+    .filter((c) => {
+      const key = `${c.sourceType}:${c.sourceId ?? c.label}`;
+      return seen.has(key) ? false : Boolean(seen.add(key));
+    })
+    .slice(0, 4);
+}
+
+async function persist(conversationId: string, question: string, answer: string, sources: AnswerSource[], hadAnswer: boolean) {
+  try {
+    await saveMessage(conversationId, 'user', question);
+    // An empty answer in the history would only confuse the next one.
+    if (answer) await saveMessage(conversationId, 'assistant', answer, sources);
+    await pool.query('INSERT INTO chat_analytics (question, had_answer) VALUES ($1, $2)', [question, hadAnswer]);
+  } catch (err) {
+    logger.error('Failed to persist conversation', { error: (err as Error).message });
+  }
+}
 
 /** Debug/admin endpoint from Phase 2 of the build plan: lets the admin
  * verify retrieval quality directly without going through the LLM. */
@@ -133,7 +229,7 @@ async function ensureConversation(id: string) {
 async function loadHistory(conversationId: string) {
   const { rows } = await pool.query(
     `SELECT role, content FROM conversation_messages WHERE conversation_id = $1
-     ORDER BY created_at DESC LIMIT $2`,
+     AND content <> '' ORDER BY created_at DESC LIMIT $2`,
     [conversationId, env.maxConversationHistory]
   );
   return rows.reverse().map((r) => ({ role: r.role as 'user' | 'assistant', content: r.content }));

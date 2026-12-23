@@ -1,0 +1,1095 @@
+{
+  "_readme": "Everything the agent knows about you. Edit this file and push to main: the deploy workflow runs the seed and updates the database. Projects are listed newest first. Only put information here that is OK to be public.",
+  "githubUsername": "PrahladWebDev",
+  "ignoreRepos": [
+    "https://github.com/PrahladWebDev/PrahladWebDev"
+  ],
+  "profile": {
+    "name": "Prahlad Singh",
+    "title": "Full-Stack Developer (MERN / MEVN, React Native, real-time and multi-tenant systems)",
+    "shortBio": "Full-stack developer specializing in MERN/MEVN, with production experience in multi-tenant SaaS, JWT/RBAC security and real-time systems, plus Java/Spring Boot. Works at Mydocin IT Solution Pvt. Ltd. on healthcare technology.",
+    "longBio": "Full-stack developer comfortable end-to-end: MongoDB/MySQL schema design, REST APIs, React, Vue and React Native frontends, and Linux DevOps with Nginx, PM2 and GitHub Actions. Experienced in healthcare technology, including DICOM imaging, telemedicine and Razorpay payments.\n\nHe is a Full-Stack Developer at Mydocin IT Solution Pvt. Ltd. since 5 May 2026. Before that he was a Backend Developer at Lifelayer Health Solutions Pvt. Ltd. from 17 March 2025 to 4 May 2026.\n\nIn his own time he builds and publishes his own products under the name Prahlad Singh Labs, on the web, Google Play, the Microsoft Store and npm.",
+    "location": "Gurgaon (Gurugram), Haryana, India",
+    "locationVisibility": "public",
+    "email": "prahlad.singh.dev@gmail.com",
+    "emailVisibility": "public",
+    "currentFocus": "Healthcare web applications and multi-tenant systems at Mydocin IT Solution, and his own products under Prahlad Singh Labs.",
+    "professionalInterests": "Multi-tenant SaaS architecture, real-time systems (Socket.IO, WebRTC), authentication and authorization design, and full-stack DevOps."
+  },
+  "personal": {
+    "shortIntroduction": "Prahlad Singh is a full-stack developer based in Gurgaon, India, working across the MERN/MEVN stack.",
+    "detailedBiography": "He is originally from Bhartaul, Bareilly, Uttar Pradesh, and is now based in Gurgaon, Haryana. He holds an MCA from Dr. A.P.J. Abdul Kalam Technical University and a BCA from Mahatma Jyotiba Phule Rohilkhand University. He designs, builds and deploys his own projects end-to-end on his own VPS under prahladsingh.in.",
+    "currentFocus": "Healthcare web applications at Mydocin IT Solution, and shipping his own products.",
+    "interests": "Real-time systems, distributed architecture and AI tooling.",
+    "hobbies": null,
+    "languages": [
+      "English",
+      "Hindi"
+    ],
+    "personalGoals": null,
+    "professionalInterests": "Multi-tenant SaaS architecture, real-time systems (WebRTC/Socket.IO), backend and API design, DevOps and self-hosted deployment, and applied AI integration.",
+    "otherInformation": "Most of his projects are live on subdomains of prahladsingh.in. His code is public at github.com/PrahladWebDev.",
+    "visibility": "public"
+  },
+  "career": {
+    "currentGoal": "Open to full-time opportunities as a full-stack developer.",
+    "targetRoles": [
+      "Full-Stack Developer",
+      "MERN / MEVN Stack Developer"
+    ],
+    "currentlyLearning": [
+      "Spring Boot",
+      "NestJS",
+      "TypeScript"
+    ],
+    "futureGoals": null,
+    "preferredWorkType": "Full-time",
+    "preferredProjectTypes": null,
+    "professionalInterests": null,
+    "visibility": "public"
+  },
+  "experience": [
+    {
+      "company": "Mydocin IT Solution Pvt. Ltd.",
+      "role": "Full-Stack Developer",
+      "startDate": "2026-05-05",
+      "endDate": null,
+      "isCurrent": true,
+      "description": "MedTech company (Faridabad, Haryana, India). Develops healthcare technology products and scalable web applications for clinical and operational workflows, on a multi-tenant platform.",
+      "responsibilities": [
+        "Building frontend interfaces and backend services with Vue.js, Node.js and Express.js",
+        "Designing and integrating REST APIs, MongoDB databases and business logic",
+        "Working on multi-tenant architecture, authentication, authorization and secure data management",
+        "Collaborating on application architecture, integrations, performance and production deployments"
+      ],
+      "technologies": [
+        "JavaScript",
+        "Vue.js",
+        "Node.js",
+        "Express.js",
+        "MongoDB",
+        "Redis",
+        "Socket.io",
+        "Nginx",
+        "PM2"
+      ],
+      "achievements": []
+    },
+    {
+      "company": "Lifelayer Health Solutions Pvt. Ltd.",
+      "role": "Backend Developer",
+      "startDate": "2025-03-17",
+      "endDate": "2026-05-04",
+      "isCurrent": false,
+      "description": "MedTech company (Gurugram, India). Contributed to a multi-tenant MEVN healthcare platform covering booking, pharmacy, imaging and real-time modules.",
+      "responsibilities": [
+        "Multi-tenant MongoDB architecture with per-company data isolation",
+        "JWT/RBAC authentication across 5+ roles",
+        "Real-time telemedicine",
+        "Live ambulance tracking",
+        "DICOM medical imaging",
+        "Razorpay payment integration",
+        "Linux, Nginx, PM2 and GitHub Actions deployments"
+      ],
+      "technologies": [
+        "Vue.js",
+        "Node.js",
+        "Express.js",
+        "MongoDB",
+        "Socket.io",
+        "PeerJS",
+        "Redis",
+        "JWT",
+        "Razorpay",
+        "Puppeteer",
+        "Nginx",
+        "PM2"
+      ],
+      "achievements": [
+        "Built telemedicine with ICE restart and multi-device login support",
+        "Integrated Razorpay payments with Puppeteer-generated PDF invoices"
+      ]
+    }
+  ],
+  "education": [
+    {
+      "institution": "Dr. A.P.J. Abdul Kalam Technical University",
+      "degree": "Master of Computer Applications (MCA)",
+      "fieldOfStudy": null,
+      "startDate": "2022-08-01",
+      "endDate": "2024-06-15",
+      "description": null
+    },
+    {
+      "institution": "Mahatma Jyotiba Phule Rohilkhand University",
+      "degree": "Bachelor of Computer Applications (BCA)",
+      "fieldOfStudy": null,
+      "startDate": "2019-08-01",
+      "endDate": "2022-07-15",
+      "description": null
+    }
+  ],
+  "skills": [
+    {
+      "name": "JavaScript (ES6+)",
+      "category": "Programming Languages",
+      "level": "advanced"
+    },
+    {
+      "name": "TypeScript",
+      "category": "Programming Languages",
+      "level": "intermediate"
+    },
+    {
+      "name": "Java",
+      "category": "Programming Languages"
+    },
+    {
+      "name": "PHP",
+      "category": "Programming Languages"
+    },
+    {
+      "name": "HTML5 / CSS3",
+      "category": "Programming Languages"
+    },
+    {
+      "name": "React.js",
+      "category": "Frontend",
+      "level": "advanced"
+    },
+    {
+      "name": "Vue.js",
+      "category": "Frontend",
+      "level": "advanced"
+    },
+    {
+      "name": "Next.js",
+      "category": "Frontend",
+      "level": "intermediate"
+    },
+    {
+      "name": "Vuetify",
+      "category": "Frontend"
+    },
+    {
+      "name": "Redux Toolkit",
+      "category": "Frontend"
+    },
+    {
+      "name": "Vuex",
+      "category": "Frontend"
+    },
+    {
+      "name": "TanStack Query",
+      "category": "Frontend"
+    },
+    {
+      "name": "Tailwind CSS",
+      "category": "Frontend"
+    },
+    {
+      "name": "Vite",
+      "category": "Frontend"
+    },
+    {
+      "name": "Monaco Editor",
+      "category": "Frontend"
+    },
+    {
+      "name": "Chart.js",
+      "category": "Frontend"
+    },
+    {
+      "name": "Three.js",
+      "category": "Frontend"
+    },
+    {
+      "name": "D3.js",
+      "category": "Frontend"
+    },
+    {
+      "name": "Node.js",
+      "category": "Backend",
+      "level": "advanced"
+    },
+    {
+      "name": "Express.js",
+      "category": "Backend",
+      "level": "advanced"
+    },
+    {
+      "name": "NestJS",
+      "category": "Backend"
+    },
+    {
+      "name": "Spring Boot",
+      "category": "Backend"
+    },
+    {
+      "name": "Spring Security",
+      "category": "Backend"
+    },
+    {
+      "name": "Spring Data JPA",
+      "category": "Backend"
+    },
+    {
+      "name": "RESTful APIs",
+      "category": "Backend"
+    },
+    {
+      "name": "Socket.io",
+      "category": "Backend"
+    },
+    {
+      "name": "Puppeteer",
+      "category": "Backend"
+    },
+    {
+      "name": "React Native",
+      "category": "Mobile"
+    },
+    {
+      "name": "MongoDB",
+      "category": "Database",
+      "level": "advanced"
+    },
+    {
+      "name": "MySQL",
+      "category": "Database"
+    },
+    {
+      "name": "Redis",
+      "category": "Database"
+    },
+    {
+      "name": "Mongoose",
+      "category": "Database"
+    },
+    {
+      "name": "PostgreSQL",
+      "category": "Database"
+    },
+    {
+      "name": "PM2",
+      "category": "DevOps",
+      "level": "advanced"
+    },
+    {
+      "name": "GitHub Actions (CI/CD)",
+      "category": "DevOps",
+      "level": "intermediate"
+    },
+    {
+      "name": "Linux",
+      "category": "DevOps"
+    },
+    {
+      "name": "Nginx",
+      "category": "DevOps"
+    },
+    {
+      "name": "Docker",
+      "category": "DevOps"
+    },
+    {
+      "name": "Git",
+      "category": "DevOps"
+    },
+    {
+      "name": "Electron",
+      "category": "Tools"
+    },
+    {
+      "name": "Postman",
+      "category": "Tools"
+    },
+    {
+      "name": "Vitest",
+      "category": "Tools"
+    },
+    {
+      "name": "npm Publishing",
+      "category": "Tools"
+    },
+    {
+      "name": "JWT / RBAC",
+      "category": "Other",
+      "level": "advanced"
+    },
+    {
+      "name": "PeerJS (WebRTC)",
+      "category": "Other"
+    },
+    {
+      "name": "Multi-Tenant Architecture",
+      "category": "Other"
+    },
+    {
+      "name": "Razorpay",
+      "category": "Other"
+    },
+    {
+      "name": "Cloudinary",
+      "category": "Other"
+    },
+    {
+      "name": "Gemini API",
+      "category": "Other"
+    },
+    {
+      "name": "GitHub API",
+      "category": "Other"
+    },
+    {
+      "name": "DICOM Imaging (DWV)",
+      "category": "Other"
+    }
+  ],
+  "achievements": [
+    {
+      "title": "Published apps on Google Play and the Microsoft Store as Prahlad Singh Labs",
+      "description": "Google Play: GathaLok, Foldd (wardrobe manager) and Random Person Picker. Microsoft Store: GathaLok and GitHub Analyzer.",
+      "category": "achievement",
+      "url": "https://play.google.com/store/apps/dev?id=8176885441993860314"
+    },
+    {
+      "title": "Published grabvid-cli on npm",
+      "description": "A terminal video downloader with an interactive interface built with Ink.",
+      "category": "achievement",
+      "url": "https://www.npmjs.com/package/grabvid-cli"
+    }
+  ],
+  "socialLinks": [
+    {
+      "platform": "GitHub",
+      "url": "https://github.com/PrahladWebDev"
+    },
+    {
+      "platform": "LinkedIn",
+      "url": "https://www.linkedin.com/in/prahlad-singh-52162b232"
+    },
+    {
+      "platform": "Portfolio",
+      "url": "https://prahladsingh.in/"
+    },
+    {
+      "platform": "Resume",
+      "url": "https://prahladsingh.in/resume"
+    },
+    {
+      "platform": "Google Play",
+      "url": "https://play.google.com/store/apps/dev?id=8176885441993860314"
+    },
+    {
+      "platform": "npm",
+      "url": "https://www.npmjs.com/package/grabvid-cli"
+    }
+  ],
+  "projects": [
+    {
+      "name": "Ansuljhi",
+      "shortDescription": "Web App: The World's Unsolved Files.",
+      "detailedDescription": "Ansuljhi means unsolved. It is an archive of mysteries from India and around the world (Roopkund, Kuldhara, Dyatlov Pass, Roswell and more), each written up as a case file where every statement is marked as a fact, a witness account, a theory or speculation.",
+      "features": [
+        "Every statement carries a label (fact, witness, theory or speculation) and a numbered link to its source; one switch hides everything that isn't a checked fact",
+        "An evidence board of pinned slips tied with red thread, laid out by its own algorithm so threads stay short and rarely cross, and the same case always opens with the same board",
+        "Readers pick a theory before and after reading the file; totals stay hidden until they have decided, then show how minds changed",
+        "A home page shaped like a record room: bundles of files tied in cloth on a steel rack, lit by torchlight",
+        "Each case gets its own engraving-style cover drawn in code from its name, so a new case never needs artwork",
+        "New cases come in as JSON, are checked with Zod and land as drafts; pictures are found on Wikimedia Commons and resized with Sharp; an admin publishes them",
+        "Admin login with bcrypt and JWT, a share image for every case, sitemap, and CI that checks every case file before it deploys"
+      ],
+      "technologies": [
+        "Next.js",
+        "React 19",
+        "MongoDB",
+        "Mongoose",
+        "Zod",
+        "Sharp",
+        "JWT",
+        "Nginx",
+        "GitHub Actions"
+      ],
+      "githubUrl": "https://github.com/PrahladWebDev/ansuljhi",
+      "liveUrl": "https://ansuljhi.prahladsingh.in/",
+      "status": "completed",
+      "aliases": [
+        "the case files"
+      ]
+    },
+    {
+      "name": "Chor Police Live",
+      "shortDescription": "Web App: Raja Mantri Chor Sipahi on a Live Video Call.",
+      "detailedDescription": "The Indian chit game, played with friends on live video. One player makes a room and shares the link on WhatsApp, four people join with no sign-up or app, and the Sipahi has 30 seconds to catch the Chor by watching faces.",
+      "features": [
+        "Live video between all four players over WebRTC, with Socket.IO carrying the connection set-up and reconnecting without dropping anyone",
+        "Own TURN server (coturn) with short-lived logins, so players on Jio and Airtel mobile data still get video",
+        "The server runs every round and timer and sends each player only their own chit, so nobody can find the Chor in devtools",
+        "Refresh or lose network mid-round and you get your seat and chit back; the timer pauses if the Sipahi drops",
+        "A 5-second clip of every reveal, recorded in the browser as MP4 so it can be shared straight to WhatsApp",
+        "Room links open with a preview card on WhatsApp, and every sound is made in the browser with the Web Audio API",
+        "Rooms kept in Redis with automatic expiry and rate limits on room creation"
+      ],
+      "technologies": [
+        "Vue 3",
+        "Node.js",
+        "Express",
+        "Socket.IO",
+        "WebRTC",
+        "Redis",
+        "Tailwind CSS",
+        "Nginx",
+        "GitHub Actions"
+      ],
+      "githubUrl": "https://github.com/PrahladWebDev/chor-police-live",
+      "liveUrl": "https://chorpolice.prahladsingh.in/",
+      "status": "completed",
+      "aliases": [
+        "raja mantri chor sipahi"
+      ]
+    },
+    {
+      "name": "Chipka Do",
+      "shortDescription": "Web App: Share Code & Error Logs Without Sharing Your Passwords.",
+      "detailedDescription": "A paste-sharing site for developers. It finds passwords, API keys, emails and phone numbers in the browser before anything is uploaded and hides them in one click. Error logs open with the main error on top, and every paste deletes itself. No sign-up.",
+      "features": [
+        "Secret finder for AWS, Google, GitHub, Stripe and Razorpay keys, database links, login tokens, Aadhaar, PAN and card numbers — the same code runs in the browser and on the server",
+        "Error log view — picks out the main error, links to the first line of your own code and folds library lines",
+        "JSON as a tree, Markdown as a page, and two versions compared side by side with changed words marked",
+        "Works from any terminal — curl uploads a file, secrets are hidden on the server, and a link comes back",
+        "One-read pastes that open only on a tap, so a chat app's link preview can't delete them, with an atomic delete so only one reader wins",
+        "Password-protected pastes encrypted with AES-256-GCM before they reach Redis",
+        "Colouring and comparing run in a Web Worker, so a 14,000-line paste doesn't freeze the page"
+      ],
+      "technologies": [
+        "Node.js",
+        "Express",
+        "Redis",
+        "JavaScript",
+        "Web Workers",
+        "Nginx",
+        "GitHub Actions"
+      ],
+      "githubUrl": "https://github.com/PrahladWebDev/chipka-do",
+      "liveUrl": "https://chipkado.prahladsingh.in/",
+      "status": "completed"
+    },
+    {
+      "name": "Dabba Mail",
+      "shortDescription": "Web App: Throwaway Inboxes for Testing Sign-up Emails & OTPs.",
+      "detailedDescription": "A disposable email service with its own mail server. Any name at the domain is a working inbox: real mail is received over SMTP, cleaned, shown live in the browser and deleted after 7 days. Made for developers who test sign-up flows, with an API that automated tests can read.",
+      "features": [
+        "Own SMTP server in Node.js on port 25 with STARTTLS — receives real mail from Gmail and others, with no Postfix",
+        "Live inbox over Socket.IO, with a random address or a name you choose",
+        "OTP detection that finds the code in a mail and offers one-tap copy, plus a list of every link",
+        "Long-polling API — one request waits for the next mail and returns its code and links, ready for Playwright tests",
+        "Hostile-mail handling — HTML sanitised and shown in a sandboxed frame with scripts, forms, images and trackers removed",
+        "Redis storage with automatic expiry, per-inbox limits and a total size budget, so a flood can't fill the server",
+        "Receive-only by design, so it can't relay spam; reserved names, per-IP limits and owner-only abuse tools"
+      ],
+      "technologies": [
+        "Node.js",
+        "Express",
+        "SMTP",
+        "Redis",
+        "Socket.IO",
+        "Nginx",
+        "GitHub Actions"
+      ],
+      "githubUrl": "https://github.com/PrahladWebDev/dabba-mail",
+      "liveUrl": "https://tempmail.prahladsingh.in/",
+      "status": "completed",
+      "aliases": [
+        "temp mail"
+      ]
+    },
+    {
+      "name": "Ho Payega Kya?",
+      "shortDescription": "Web App: Five Desi Mini-Games Where a Simple Job Refuses to Get Done.",
+      "detailedDescription": "Five small browser games about everyday Indian struggles — getting leave from your boss, booking a tatkal ticket, making an auto go by meter, dodging wedding aunties and paying ₹10 by UPI. 28 levels, no sign-up, and every result becomes a challenge link for a friend.",
+      "features": [
+        "28 levels built from 19 reusable mini-game mechanics — runaway buttons, vanishing OTPs, reversed sliders, memory and reaction rounds",
+        "Finish times measured on the server with signed, single-use tokens, so a time can't be edited in the browser",
+        "Challenge links — each shared result opens as \"beat your friend's time\" with its own link preview on X and WhatsApp",
+        "Photo card with the player's time, drawn on a canvas in the browser and never uploaded",
+        "No framework and no database — plain JavaScript modules with an Express API that stores only totals",
+        "Keeps working without the API; strict Content Security Policy, rate limits in Nginx and Express"
+      ],
+      "technologies": [
+        "Node.js",
+        "Express",
+        "JavaScript",
+        "Canvas API",
+        "Nginx",
+        "GitHub Actions"
+      ],
+      "githubUrl": "https://github.com/PrahladWebDev/ho-payega-kya",
+      "liveUrl": "https://hopayega.prahladsingh.in/",
+      "status": "completed",
+      "aliases": [
+        "ho payega kya",
+        "hopayega"
+      ]
+    },
+    {
+      "name": "Tabkit",
+      "shortDescription": "Web App: 550+ free online tools that run in your browser.",
+      "detailedDescription": "A collection of 550+ free tools for files, text and code across 13 categories: text, developer, data, design, images, PDF, files, media, utilities, calculators, business, social and security. Everything is processed on your own device and nothing is uploaded. There is no backend; the site is plain static files.",
+      "features": [
+        "556 tools across 13 categories",
+        "Private by design: files are handled on the device and never uploaded",
+        "LaTeX Editor with a real TeX engine running in the browser",
+        "Background Remover that runs its own model in the browser",
+        "Photo Studio and Video Studio with a WebGL color engine and WebCodecs video export",
+        "Registry-driven architecture: one entry adds a tool to search, category pages, the Ctrl/Cmd+K palette and the sitemap",
+        "Drop a file and it suggests the right tool"
+      ],
+      "technologies": [
+        "React",
+        "Vite",
+        "Tailwind CSS",
+        "JavaScript",
+        "WebGL",
+        "WebCodecs",
+        "Nginx",
+        "GitHub Actions"
+      ],
+      "githubUrl": "https://github.com/PrahladWebDev/tabkit",
+      "liveUrl": "https://tabkit.prahladsingh.in/",
+      "status": "completed"
+    },
+    {
+      "name": "Matinee",
+      "shortDescription": "Web App: a personal streaming site for your own media library.",
+      "detailedDescription": "A self-hosted, Netflix-style streaming site for your own video library, with a custom player, nested folders, admin uploads and random play.",
+      "features": [
+        "Custom player with buffered ranges, speed control, mini-player, keyboard shortcuts, resume and an \"Up next\" countdown",
+        "HTTP Range streaming, with Nginx able to send files directly",
+        "Redis cache for library queries, with a database fallback",
+        "Continue watching, search and nested folders (show, season)",
+        "Admin uploads of many files or a whole folder tree, plus a library scan"
+      ],
+      "technologies": [
+        "React",
+        "Vite",
+        "Node.js",
+        "Express",
+        "MongoDB",
+        "Redis",
+        "FFmpeg",
+        "Nginx",
+        "PM2",
+        "GitHub Actions"
+      ],
+      "githubUrl": "https://github.com/PrahladWebDev/matinee",
+      "liveUrl": null,
+      "status": "completed"
+    },
+    {
+      "name": "Random Person Picker",
+      "shortDescription": "Mobile App: Random Winner Picker with Saved People & Contacts Import.",
+      "detailedDescription": "A React Native (Expo) app that picks a random winner from a list of people — add names with optional photos, import straight from your phone contacts, or reuse a saved list tied to your account. Paired with an Express/MongoDB/Cloudinary backend for OTP-verified accounts and cross-session saved people.",
+      "features": [
+        "Full flow — number of people → add people (name + optional photo) → review → animated shuffle with sound → winner, with Pick Again re-shuffling instead of instantly swapping",
+        "\"Import from Contacts\" via expo-contacts — search & multi-select straight from the phone's own contact list, staying on-device unless explicitly saved",
+        "\"Saved People\" backed by an Express + MongoDB + Cloudinary API — one JWT-authenticated account per user, so saved names/photos never cross accounts",
+        "Email OTP account flow — 6-digit codes for registration, verification, and forgot/reset password",
+        "Equal-probability winner selection with a tick sound on every shuffle step, a chime + haptics on the winner",
+        "Automatic light/dark mode (useColorScheme); built on Expo SDK 57 / React Native 0.86 / React 19.2, New Architecture only"
+      ],
+      "technologies": [
+        "React Native",
+        "Expo SDK 57",
+        "Node.js",
+        "Express",
+        "MongoDB",
+        "Cloudinary",
+        "JWT",
+        "expo-contacts",
+        "expo-audio"
+      ],
+      "githubUrl": "https://github.com/PrahladWebDev/random-person-picker",
+      "liveUrl": "https://play.google.com/store/apps/details?id=com.prahlad.randompick&hl=en_IN",
+      "storeLinks": [
+        "Google Play: https://play.google.com/store/apps/details?id=com.prahlad.randompick&hl=en_IN"
+      ],
+      "status": "completed",
+      "aliases": [
+        "randompick"
+      ]
+    },
+    {
+      "name": "Personal AI Agent",
+      "aliases": [
+        "ai agent",
+        "aiagent"
+      ],
+      "shortDescription": "Web App: this chat agent, which answers questions about Prahlad.",
+      "detailedDescription": "The agent you are talking to. It answers questions about one developer from a PostgreSQL knowledge base, using retrieval-augmented generation (RAG) with an admin dashboard to manage the data.",
+      "features": [
+        "Exact database lookups for counts and lists, plus vector search over project READMEs and documents",
+        "Local embeddings on the server, so no data goes to an embedding API",
+        "Streaming answers over Server-Sent Events",
+        "Understands misspelled, incomplete and Hinglish questions",
+        "GitHub sync and automatic data seeding on every deploy"
+      ],
+      "technologies": [
+        "Next.js",
+        "TypeScript",
+        "Tailwind CSS",
+        "Node.js",
+        "Express",
+        "PostgreSQL",
+        "pgvector",
+        "Groq API",
+        "Docker",
+        "GitHub Actions"
+      ],
+      "githubUrl": "https://github.com/PrahladWebDev/personal-ai-agent",
+      "liveUrl": "https://aiagent.prahladsingh.in/",
+      "status": "completed"
+    },
+    {
+      "name": "GathaLok",
+      "shortDescription": "Web App + Mobile App + Desktop App: world folklore and mythology platform.",
+      "detailedDescription": "A community platform for discovering and contributing world folklore — ghost stories, mythological creatures, and regional legends from 20+ countries. Led the full architecture, including a large-scale refactor migrating the entire app from Indian state-wise to country-wise organization.",
+      "features": [
+        "500+ stories across 20+ countries with an interactive country-tile world map",
+        "Contributor workflow — multi-step submission, draft saving, admin review",
+        "Bookmarks, 1–5 star ratings, comments, reading history, and a 10-badge achievement system",
+        "Admin CMS — analytics dashboard, user role/block management, broadcast notifications",
+        "JWT auth with 4 roles, Redux Toolkit state, Cloudinary image uploads",
+        "Android app built with React Native (Expo)",
+        "Desktop app built with Electron, published on the Microsoft Store"
+      ],
+      "technologies": [
+        "React 18",
+        "Redux Toolkit",
+        "Node.js",
+        "Express",
+        "MongoDB",
+        "Cloudinary",
+        "JWT",
+        "React Native",
+        "Expo",
+        "Electron"
+      ],
+      "githubUrl": "https://github.com/PrahladWebDev/gathalok",
+      "liveUrl": "https://gathalok.prahladsingh.in/",
+      "storeLinks": [
+        "Google Play: https://play.google.com/store/apps/details?id=com.gathalok.app&hl=en_IN",
+        "Microsoft Store: https://apps.microsoft.com/detail/9PP0R2RCS99W"
+      ],
+      "status": "completed",
+      "extraRepos": [
+        "https://github.com/PrahladWebDev/gathalok-app",
+        "https://github.com/PrahladWebDev/gathalok-windows-mac"
+      ]
+    },
+    {
+      "name": "Expense Tracker",
+      "shortDescription": "Web App: Full-Stack Expense & Group Splitting Platform.",
+      "detailedDescription": "A full-stack expense tracker that goes well beyond personal budgeting — Spring Boot 3 / Java 21 / MySQL backend paired with a React 19 / TypeScript / Vite frontend, with a Splitwise-style group expense-splitting system, receipt OCR, and PDF/CSV reporting layered on top of solid JWT auth and role-based access control.",
+      "features": [
+        "JWT access + refresh token auth with rotation, BCrypt hashing, rate limiting, and a scheduled job purging expired/revoked tokens",
+        "Personal expenses & budgets — full CRUD, search/filter/sort/paginate, monthly or per-category budgets with live spend tracking",
+        "Dashboard — total spend, month-over-month comparison, monthly bar chart, category pie chart, budget usage bars",
+        "Group expense splitting — equal, exact-amount, or percentage splits; invite-code joins; OWNER/MEMBER roles; open/close group lifecycle",
+        "Automatic balance & debt-simplification engine that computes the minimal set of payments to settle every member's balance to zero",
+        "Settlement recording with suggested optimal payments, per-expense comments, and a full group activity feed",
+        "Receipt OCR — scans an uploaded receipt image (OCR.space API) and pre-fills amount/category, with receipt file upload/download per expense",
+        "PDF/CSV group expense reports and per-member statement PDFs; admin-only endpoint enforcing real role-based authorization",
+        "Backend unit tests (Mockito) & frontend unit tests (Vitest); fully Dockerized with docker-compose for one-command startup"
+      ],
+      "technologies": [
+        "Java 21",
+        "Spring Boot 3",
+        "Spring Security",
+        "Spring Data JPA",
+        "MySQL",
+        "React 19",
+        "TypeScript",
+        "Vite",
+        "TanStack Query",
+        "OCR.space API",
+        "Tailwind CSS"
+      ],
+      "githubUrl": "https://github.com/PrahladWebDev/expense-tracker-java",
+      "liveUrl": "https://expensetracker.prahladsingh.in/",
+      "status": "completed",
+      "aliases": [
+        "java expense tracker"
+      ]
+    },
+    {
+      "name": "Codebase Detective",
+      "shortDescription": "Web App: Deterministic Codebase Analysis & Architecture Reports.",
+      "detailedDescription": "A full-stack developer tool that takes a project — a ZIP upload or a public GitHub repo URL — and produces an interactive report on structure, dependencies, architectural risks, suspicious files, git history, and codebase statistics, computed deterministically with no AI in the analysis loop.",
+      "features": [
+        "Real Babel AST-based import resolution powering an interactive React Flow dependency graph",
+        "DFS-based circular dependency detection and a multi-signal potential-god-object heuristic",
+        "Large-file, unused-file, duplicate-code, and cyclomatic-complexity detectors",
+        "Opportunistic git history — churn, most-changed files, contributor activity (bounded to last 500 commits)",
+        "Transparent, itemized health score and a centralized severity-graded Problems view",
+        "Hardened as strictly-untrusted-source handling — zip-slip/path-traversal guards, sandboxed cloning"
+      ],
+      "technologies": [
+        "React",
+        "Vite",
+        "Node.js",
+        "Express",
+        "Babel Parser/Traverse",
+        "React Flow",
+        "Recharts",
+        "simple-git",
+        "Server-Sent Events",
+        "Tailwind CSS"
+      ],
+      "githubUrl": "https://github.com/PrahladWebDev/codebase-detective",
+      "liveUrl": "https://detective.prahladsingh.in/analyze",
+      "status": "completed"
+    },
+    {
+      "name": "Assessment Platform",
+      "shortDescription": "Web App: Online Exam & Proctoring Platform.",
+      "detailedDescription": "A full online assessment system built as three coordinated apps — a Vue 3 + Vuetify admin dashboard, a proctored Vue 3 candidate exam app with a Monaco code editor, and a Node.js/Express/MongoDB backend with Socket.IO.",
+      "features": [
+        "Compiler-service integration with concurrency limiting, visible/hidden test-case scoring, custom checkers",
+        "Monaco-powered coding questions, file-upload answers, autosave, countdown timer with auto-submit",
+        "Webcam/screen recording plus copy-paste & devtools-open violation detection with auto-submit",
+        "CSV/XLSX/JSON bulk import with row-level validated preview",
+        "Manual grading UI for subjective/file-upload answers, Excel/PDF report export",
+        "Live-updating candidate progress dashboard over Socket.IO, backed by optional Redis cache"
+      ],
+      "technologies": [
+        "Vue 3",
+        "Vuetify",
+        "Node.js",
+        "Express",
+        "MongoDB",
+        "Socket.IO",
+        "Redis",
+        "Monaco Editor",
+        "JWT",
+        "Multer"
+      ],
+      "githubUrl": "https://github.com/PrahladWebDev/assessment-platform",
+      "liveUrl": "https://admin.assessment.prahladsingh.in/",
+      "status": "completed"
+    },
+    {
+      "name": "Clipboard Cloud",
+      "shortDescription": "Web App: Real-Time Cross-Device Clipboard Sync.",
+      "detailedDescription": "Instant clipboard sync between devices — pair with a QR code or 6-digit code and anything copied on one device appears on the other in real time, no login required. Built the full pairing/session system, the Socket.IO sync engine, and client-side end-to-end encryption.",
+      "features": [
+        "Real-time sync of text, links, images & arbitrary files via Socket.IO, with drag-and-drop upload",
+        "QR-code or 6-digit code device pairing — any device to any device, no login required",
+        "Optional end-to-end encryption per session — AES-256-GCM key generated client-side, never sent to server",
+        "Offline queue — pushes made while disconnected are queued and auto-sent on reconnect",
+        "Clipboard history (last 20 items) with pin & search, Redis TTL-based auto-expiry",
+        "Optional JWT + MongoDB accounts, rate limiting, Helmet headers, per-session file ownership checks"
+      ],
+      "technologies": [
+        "Next.js",
+        "NestJS",
+        "TypeScript",
+        "Socket.IO",
+        "Redis",
+        "MongoDB",
+        "JWT",
+        "Web Crypto API"
+      ],
+      "githubUrl": "https://github.com/PrahladWebDev/clipboard-cloud-",
+      "liveUrl": "https://clipboard.prahladsingh.in/",
+      "status": "completed"
+    },
+    {
+      "name": "InterviewVault",
+      "shortDescription": "Web App: Interview-Prep Vault with Spaced Repetition & AI Coaching.",
+      "detailedDescription": "A dark-themed, glassmorphism interview-prep vault — track coding questions, write solutions in multiple languages with a real in-browser code runner, run a spaced-repetition revision schedule, and visualize progress on a GitHub-style activity heatmap.",
+      "features": [
+        "JWT auth — access token in memory + rotating refresh token, with an active-sessions panel",
+        "Question Library with card & table views, infinite scroll, live filters, full CRUD",
+        "Spaced-repetition engine (1/3/7/15/30/60/90-day intervals) driving dashboard streaks",
+        "Monaco code editor (7 languages) with real \"Run code\" execution via the Piston sandboxed API",
+        "Collections with drag-and-drop reordering, React Flow Graph View of relationships",
+        "Five Gemini-powered AI features — code explanation, mock-interviewer chat, AI quizzes, notes summarization"
+      ],
+      "technologies": [
+        "React",
+        "Node.js",
+        "Express",
+        "MongoDB",
+        "Monaco Editor",
+        "React Flow",
+        "Piston API",
+        "Gemini API",
+        "JWT",
+        "Tailwind CSS"
+      ],
+      "githubUrl": "https://github.com/PrahladWebDev/interview-vault",
+      "liveUrl": "https://interviewvault.prahladsingh.in/library",
+      "status": "completed"
+    },
+    {
+      "name": "BrainVault",
+      "shortDescription": "Web App: AI-Powered Knowledge Management & Graph.",
+      "detailedDescription": "An AI-powered knowledge management system — save any URL from across the web and let AI extract, summarize, tag, and connect it into an interactive, Obsidian-style knowledge graph. Built the full save-URL pipeline, an auto-computed relationship engine, and a force-directed graph UI.",
+      "features": [
+        "Save-URL pipeline — scrapes title, description, thumbnail, favicon, and reading time via Cheerio",
+        "Gemini API summarization, tagging, categorization & difficulty detection with local-heuristic fallback",
+        "Relationship engine — auto-computed graph edges from shared tags, tech, domain & keyword overlap",
+        "Interactive force-directed graph (d3-force) — pan, zoom, node drag, hover-to-highlight",
+        "Nested Collections, Read Later with reminder presets, favorites/pin/archive/trash with restore",
+        "Structured + natural-language search, export to JSON/CSV/Markdown, command palette (⌘K)"
+      ],
+      "technologies": [
+        "React",
+        "TypeScript",
+        "Vite",
+        "Node.js",
+        "Express",
+        "MongoDB",
+        "D3.js",
+        "Gemini API",
+        "Tailwind CSS",
+        "JWT"
+      ],
+      "githubUrl": "https://github.com/PrahladWebDev/brain-vault",
+      "liveUrl": "https://brainvault.prahladsingh.in/",
+      "status": "completed"
+    },
+    {
+      "name": "GitHub Personality Analyzer",
+      "shortDescription": "Web App + Desktop App: AI-Powered Developer Profile Report.",
+      "detailedDescription": "A full-stack web app that takes any GitHub username and generates a \"developer personality\" report — profile stats, personality badges, language breakdown, a commit heatmap, top repos, and an AI-written summary powered by Google's Gemini API. Includes a side-by-side compare mode.",
+      "features": [
+        "6-axis personality radar chart — open-source score, docs quality, night-owl/early-bird activity",
+        "Commit heatmap with streak badges, plus Commit Rhythm charts from GitHub's push-event data",
+        "Per-repo personality tags (\"Well documented,\" \"Actively maintained,\" \"Stale\") computed client-side",
+        "AI-written personality summary via the Gemini API, with a side-by-side compare mode",
+        "Light/dark theme toggle, animated three.js constellation background, export-as-image",
+        "Backend caching (node-cache, 15-min TTL) to stay within GitHub's API rate limits",
+        "Also available as a Windows desktop app on the Microsoft Store",
+        "Developer card (SVG) for a GitHub README",
+        "Year in review story, improvement plan and repo check-up",
+        "Role fit percentages and recruiter mode that ranks up to 10 profiles"
+      ],
+      "technologies": [
+        "React",
+        "Node.js",
+        "Express",
+        "GitHub API",
+        "Gemini API",
+        "Chart.js",
+        "Three.js",
+        "Tailwind CSS"
+      ],
+      "githubUrl": "https://github.com/PrahladWebDev/github-analyzer",
+      "liveUrl": "https://ghanalyzer.prahladsingh.in/",
+      "storeLinks": [
+        "Microsoft Store: https://apps.microsoft.com/detail/9N16MDZXKTQ5"
+      ],
+      "status": "completed",
+      "aliases": [
+        "github analyser",
+        "ghanalyzer"
+      ]
+    },
+    {
+      "name": "Foldd - Wardrobe Manager",
+      "shortDescription": "Mobile App: Mobile Wardrobe & Outfit Planning App.",
+      "detailedDescription": "A full-stack mobile app for organizing your closet, building outfits, and getting weather-aware suggestions — built with React Native (Expo) on the front end and a Node.js/Express/MongoDB backend. Combines everyday wardrobe management with data-driven insights into what you actually wear. Published on Google Play as Foldd.",
+      "features": [
+        "Wardrobe grid with search, category filters, and infinite-scroll pagination",
+        "Reusable, fully editable outfit builder combining items into complete outfits",
+        "Laundry tracker that auto-excludes dirty items from suggestions & packing lists",
+        "\"Today\" tab — live weather-aware outfit suggestions (OpenWeatherMap + device location)",
+        "Trip packing-list generator pulling weather-appropriate items from the user's real closet",
+        "Stats tab powered by MongoDB aggregation pipelines — wear timelines, most-worn & cost-per-wear leaderboards",
+        "Optional automatic background removal on item photos (remove.bg) and an in-app Server Settings screen"
+      ],
+      "technologies": [
+        "React Native",
+        "Expo",
+        "Node.js",
+        "Express",
+        "MongoDB",
+        "react-native-svg",
+        "OpenWeatherMap API",
+        "remove.bg"
+      ],
+      "githubUrl": "https://github.com/PrahladWebDev/wardrobe-manager-react-native",
+      "liveUrl": "https://play.google.com/store/apps/details?id=com.wardrobemanager.app&hl=en_IN",
+      "storeLinks": [
+        "Google Play: https://play.google.com/store/apps/details?id=com.wardrobemanager.app&hl=en_IN"
+      ],
+      "status": "completed",
+      "aliases": [
+        "wardrobe app"
+      ]
+    },
+    {
+      "name": "ShareVault",
+      "shortDescription": "Web App: secure file sharing with links that expire.",
+      "detailedDescription": "A production-ready MERN platform for secure file sharing with auto-expiry, role-based access, storage limits and public share links. Files are kept in MinIO (S3-compatible) object storage and metadata in MongoDB.",
+      "features": [
+        "Resumable uploads in parts, pasted screenshots, ClamAV scanning and image thumbnails",
+        "Links with a password, expiry, download limit, custom name and QR code",
+        "One link for several files with zip download, and request links to receive files",
+        "Previews for images, video, audio, PDF and text",
+        "Optional end-to-end encryption (AES-256-GCM in the browser)",
+        "Folders, tags, bulk actions, per-link stats and download notifications",
+        "Google sign-in, two-factor authentication and device sessions",
+        "Admin limits per user, abuse reports and an optional paid plan through Razorpay"
+      ],
+      "technologies": [
+        "React 18",
+        "Tailwind CSS",
+        "React Query",
+        "Node.js",
+        "Express",
+        "MongoDB",
+        "MinIO",
+        "JWT",
+        "Razorpay",
+        "Nginx",
+        "PM2",
+        "GitHub Actions"
+      ],
+      "githubUrl": "https://github.com/PrahladWebDev/share-vault",
+      "liveUrl": "https://sharevault.prahladsingh.in/",
+      "status": "completed"
+    },
+    {
+      "name": "School ERP",
+      "shortDescription": "Web App: Multi-Tenant School Management System.",
+      "detailedDescription": "A full multi-tenant ERP for schools covering academics, attendance, fees, and communication — built with a shared-database, tenant-scoped data model so a single deployment can serve many schools securely and independently.",
+      "features": [
+        "Multi-tenant architecture — global vs. tenant-scoped Mongoose models, per-school data isolation",
+        "Student, teacher, class, timetable, exam, and homework management modules",
+        "Attendance tracking with role-based views for students, teachers, and parents",
+        "Fees & accounting module with scholarship handling and report generation",
+        "Notice board, leave requests, and real-time notifications via Socket.io",
+        "Redux-driven React frontend with role-based dashboards"
+      ],
+      "technologies": [
+        "React",
+        "Redux",
+        "Node.js",
+        "Express",
+        "MongoDB",
+        "Socket.io",
+        "Multi-Tenant"
+      ],
+      "githubUrl": "https://github.com/PrahladWebDev/school-erp-mern",
+      "liveUrl": "https://schoolerp.prahladsingh.in/",
+      "status": "completed"
+    },
+    {
+      "name": "GrabVid",
+      "shortDescription": "CLI Tool: Terminal Video Downloader CLI.",
+      "detailedDescription": "A terminal app for downloading videos from YouTube, X, Instagram, and more — built with Ink (React for CLI interfaces) instead of a typical scripting approach, giving it a real interactive UI inside the terminal. Published to npm as a globally installable CLI tool.",
+      "features": [
+        "Interactive, keyboard-navigable format picker with live download progress, powered by yt-dlp",
+        "6 switchable color themes with a pixel-block wordmark; frame pulses while fetching/downloading",
+        "Persistent URL history — arrow-key recall, deduped, last 20 saved to a local config file",
+        "Quick flags (--best, --mp3) for one-shot downloads without the interactive picker",
+        "State machine across input → fetching → picking → downloading → done/error",
+        "Fixed cross-terminal rendering bugs to keep the frame layout consistent across terminal emulators"
+      ],
+      "technologies": [
+        "Node.js",
+        "React",
+        "Ink",
+        "yt-dlp",
+        "CLI",
+        "npm Package"
+      ],
+      "githubUrl": "https://github.com/PrahladWebDev/grab-vid",
+      "liveUrl": "https://www.npmjs.com/package/grabvid-cli",
+      "status": "completed",
+      "aliases": [
+        "grabvid-cli"
+      ]
+    },
+    {
+      "name": "Zip Router",
+      "shortDescription": "Web App: Single-Line Grid Puzzle Game.",
+      "detailedDescription": "A full MERN-stack puzzle game where players trace a single continuous line through every cell of a grid, hitting numbered checkpoints in order without crossing blocked edges. Built a procedural puzzle generator that guarantees a solvable, unique board for every level.",
+      "features": [
+        "Procedural puzzle generator — randomized, Warnsdorff-ordered DFS producing a Hamiltonian path",
+        "Levels generated once via a seed script and stored in MongoDB",
+        "Server-side path validation that independently re-verifies grid coverage, adjacency, wall compliance",
+        "Star-rating system based on completion-time thresholds, with per-user level locking",
+        "JWT authentication via httpOnly cookies",
+        "Vite + React + Tailwind CSS frontend"
+      ],
+      "technologies": [
+        "React.js",
+        "Node.js",
+        "Express.js",
+        "MongoDB",
+        "Mongoose",
+        "JWT",
+        "Vite",
+        "Tailwind CSS",
+        "Algorithm Design"
+      ],
+      "githubUrl": "https://github.com/PrahladWebDev/zip-router",
+      "liveUrl": "https://ziprouter.prahladsingh.in/",
+      "status": "completed"
+    },
+    {
+      "name": "Portfolio Website",
+      "aliases": [
+        "prahladsingh.in",
+        "portfolio site"
+      ],
+      "shortDescription": "Web App: his portfolio, with games, articles and seven themes.",
+      "detailedDescription": "His personal portfolio at prahladsingh.in, with project pages, a store section for his published apps, articles, a small game and seven themes.",
+      "features": [
+        "Project, store, GitHub and article sections",
+        "Seven themes",
+        "Bug Squash mini-game and a guestbook",
+        "Automatic deploys with GitHub Actions"
+      ],
+      "technologies": [
+        "HTML5",
+        "CSS3",
+        "JavaScript",
+        "Node.js",
+        "Nginx",
+        "GitHub Actions"
+      ],
+      "githubUrl": "https://github.com/PrahladWebDev/prahlad-singh-portfolio",
+      "liveUrl": "https://prahladsingh.in/",
+      "status": "completed"
+    },
+    {
+      "name": "Vidya Setu",
+      "aliases": [
+        "vidyasetu",
+        "first project"
+      ],
+      "shortDescription": "Web App: college outreach portal, his first MCA project.",
+      "detailedDescription": "An admin and faculty portal to plan, track and report on a college outreach program that sends faculty to visit schools and collect data. It was his first project in his MCA.",
+      "features": [
+        "Admin allots school visits by region, with a target and a visit window",
+        "Faculty submit visit reports",
+        "Charts for board types and schools covered"
+      ],
+      "technologies": [
+        "PHP",
+        "MySQL",
+        "JavaScript",
+        "Bootstrap",
+        "Chart.js"
+      ],
+      "githubUrl": "https://github.com/PrahladWebDev/vidya-setu",
+      "liveUrl": null,
+      "status": "completed"
+    }
+  ]
+}

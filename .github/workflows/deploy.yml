@@ -18,6 +18,8 @@ jobs:
           username: ${{ secrets.VPS_USER }}
           key: ${{ secrets.VPS_SSH_KEY }}
           port: ${{ secrets.VPS_PORT }}
+          # Building the images and seeding can take longer than the default 10 minutes.
+          command_timeout: 30m
           script: |
             set -e
 
@@ -38,6 +40,33 @@ jobs:
             # every other project on this box. See docker-compose.yml.
             docker compose build backend frontend
             docker compose up -d postgres backend frontend
+
+            echo "=================================="
+            echo "Waiting for the backend"
+            echo "=================================="
+            # Migrations run when the backend starts, so the seed has to
+            # wait until it answers its health check.
+            ready=""
+            for attempt in $(seq 1 60); do
+              if docker compose exec -T backend node -e "require('http').get('http://localhost:4000/health', r => process.exit(r.statusCode === 200 ? 0 : 1)).on('error', () => process.exit(1))" < /dev/null; then
+                ready="yes"
+                break
+              fi
+              sleep 3
+            done
+            if [ -z "$ready" ]; then
+              echo "Backend did not become healthy in time"
+              docker compose logs --tail 80 backend
+              exit 1
+            fi
+
+            echo "=================================="
+            echo "Seeding knowledge about me"
+            echo "=================================="
+            # Copies database/seed/knowledge.json into the database, syncs
+            # GitHub and refreshes the search index. Unchanged items are
+            # skipped, so this is quick when nothing about me changed.
+            docker compose exec -T backend node dist/database/seedKnowledge.js < /dev/null
 
             echo "=================================="
             echo "Container status"

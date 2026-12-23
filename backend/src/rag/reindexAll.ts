@@ -37,14 +37,14 @@ export async function reindexAllKnowledge(): Promise<{ indexed: Record<string, n
     id: s.id,
     name: s.name,
     visibility: s.visibility,
-    text: [`Skill: ${s.name}`, s.category_name ? `Category: ${s.category_name}` : '', s.experience_level ? `Level: ${s.experience_level}` : '', s.description].filter(Boolean).join('\n'),
+    text: [`Skill: ${s.name}`, s.category_name ? `Category: ${s.category_name}` : '', s.experience_level ? `Level: ${s.experience_level}` : '', s.years_experience ? `Years of experience: ${s.years_experience}` : '', s.description].filter(Boolean).join('\n'),
   }));
 
   counts.experience = await reindexMany(await kb.getExperience(true), 'experience', (e) => ({
     id: e.id,
     name: `${e.role} at ${e.company}`,
     visibility: e.visibility,
-    text: [`${e.role} at ${e.company}`, e.description, e.technologies?.length ? `Technologies: ${e.technologies.join(', ')}` : '', e.achievements?.length ? `Achievements: ${e.achievements.join('; ')}` : ''].filter(Boolean).join('\n'),
+    text: [`${e.role} at ${e.company}`, `${e.start_date ?? ''} - ${e.is_current ? 'Present' : e.end_date ?? ''}`, e.description, e.responsibilities?.length ? `Responsibilities: ${e.responsibilities.join('; ')}` : '', e.technologies?.length ? `Technologies: ${e.technologies.join(', ')}` : '', e.achievements?.length ? `Achievements: ${e.achievements.join('; ')}` : ''].filter(Boolean).join('\n'),
   }));
 
   counts.education = await reindexMany(await kb.getEducation(true), 'education', (e) => ({
@@ -77,7 +77,7 @@ export async function reindexAllKnowledge(): Promise<{ indexed: Record<string, n
 
   const personal = await kb.getPersonalInfo(true);
   if (personal) {
-    const text = [personal.short_introduction, personal.detailed_biography, personal.interests ? `Interests: ${personal.interests}` : '', personal.hobbies ? `Hobbies: ${personal.hobbies}` : ''].filter(Boolean).join('\n\n');
+    const text = [personal.short_introduction, personal.detailed_biography, personal.current_focus ? `Current focus: ${personal.current_focus}` : '', personal.interests ? `Interests: ${personal.interests}` : '', personal.hobbies ? `Hobbies: ${personal.hobbies}` : '', personal.languages?.length ? `Languages spoken: ${personal.languages.join(', ')}` : '', personal.personal_goals ? `Personal goals: ${personal.personal_goals}` : '', personal.professional_interests ? `Professional interests: ${personal.professional_interests}` : '', personal.other_information].filter(Boolean).join('\n\n');
     if (personal.visibility === 'public' && text.trim()) {
       await indexKnowledgeItem({ sourceType: 'personal', sourceId: personal.id, name: 'About Me', text, visibility: 'public' });
       counts.personal = 1;
@@ -86,7 +86,7 @@ export async function reindexAllKnowledge(): Promise<{ indexed: Record<string, n
 
   const career = await kb.getCareerGoals(true);
   if (career) {
-    const text = [career.current_goal ? `Current goal: ${career.current_goal}` : '', career.future_goals].filter(Boolean).join('\n');
+    const text = [career.current_goal ? `Current goal: ${career.current_goal}` : '', career.target_roles?.length ? `Target roles: ${career.target_roles.join(', ')}` : '', career.currently_learning?.length ? `Currently learning: ${career.currently_learning.join(', ')}` : '', career.future_goals, career.preferred_work_type ? `Preferred work type: ${career.preferred_work_type}` : ''].filter(Boolean).join('\n');
     if (career.visibility === 'public' && text.trim()) {
       await indexKnowledgeItem({ sourceType: 'career', sourceId: career.id, name: 'Career Goals', text, visibility: 'public' });
       counts.career = 1;
@@ -102,8 +102,15 @@ export async function reindexAllKnowledge(): Promise<{ indexed: Record<string, n
     ]);
     const text = [
       `Project: ${p.name}`,
+      p.aliases?.length ? `Also called: ${p.aliases.join(', ')}` : '',
       p.short_description,
+      p.problem ? `Problem: ${p.problem}` : '',
+      p.solution ? `Solution: ${p.solution}` : '',
       p.detailed_description,
+      p.architecture ? `Architecture: ${p.architecture}` : '',
+      p.contribution ? `Contribution: ${p.contribution}` : '',
+      p.challenges ? `Challenges: ${p.challenges}` : '',
+      p.challenge_solutions ? `How challenges were solved: ${p.challenge_solutions}` : '',
       technologies.length ? `Technologies: ${technologies.map((t: any) => t.technology).join(', ')}` : '',
       features.length ? `Key features: ${features.map((f: any) => f.feature).join('; ')}` : '',
       p.github_url ? `GitHub: ${p.github_url}` : '',
@@ -114,7 +121,31 @@ export async function reindexAllKnowledge(): Promise<{ indexed: Record<string, n
   }
   counts.projects = projectCount;
 
+  await removeOrphanedChunks();
   return { indexed: counts };
+}
+
+/** Drops chunks whose row no longer exists, so deleted facts stop turning up in answers. */
+async function removeOrphanedChunks() {
+  const tables: Record<string, string> = {
+    skill: 'skills',
+    experience: 'experience',
+    education: 'education',
+    achievement: 'achievements',
+    certification: 'certifications',
+    service: 'services',
+    profile: 'profile',
+    personal: 'personal_info',
+    career: 'career_goals',
+  };
+  for (const [sourceType, table] of Object.entries(tables)) {
+    await pool.query(`DELETE FROM document_chunks WHERE source_type = $1 AND source_id NOT IN (SELECT id FROM ${table})`, [sourceType]);
+  }
+  await pool.query(
+    `DELETE FROM document_chunks WHERE source_type = 'project'
+       AND source_id NOT IN (SELECT id FROM projects)
+       AND source_id NOT IN (SELECT id FROM github_repositories WHERE is_included = true)`
+  );
 }
 
 async function reindexMany<T extends { id: string; name: string; text: string; visibility: string }>(
