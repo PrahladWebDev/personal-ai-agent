@@ -157,7 +157,7 @@ export function ChatWindow({ agentName, links }: { agentName: string; links: Pro
   const isEmpty = messages.length === 0;
 
   return (
-    <div className="fixed inset-0 flex bg-paper font-chat text-base text-ink [&_:focus-visible]:outline-accent">
+    <div className="fixed inset-0 flex bg-paper font-chat text-base text-ink [&_:is(a,button):focus-visible]:outline-accent">
       <ChatSidebar
         open={sidebarOpen}
         conversations={conversations}
