@@ -30,6 +30,18 @@ export interface ChatMessage {
   isStreaming?: boolean;
 }
 
+export interface Conversation {
+  id: string;
+  title: string;
+  updatedAt: number;
+  messages: ChatMessage[];
+}
+
+export interface ProfileLink {
+  label: string;
+  url: string;
+}
+
 export interface Skill {
   id: string;
   name: string;

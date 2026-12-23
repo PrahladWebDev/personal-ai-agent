@@ -10,19 +10,64 @@ body {
   @apply bg-white text-slate-900 dark:bg-slate-950 dark:text-slate-100;
 }
 
-.markdown-body p { @apply mb-2 last:mb-0; }
-.markdown-body ul { @apply list-disc pl-5 mb-2; }
-.markdown-body ol { @apply list-decimal pl-5 mb-2; }
-.markdown-body code { @apply bg-slate-100 dark:bg-slate-800 px-1 py-0.5 rounded text-sm; }
-.markdown-body pre { @apply bg-slate-100 dark:bg-slate-800 p-3 rounded-lg overflow-x-auto mb-2; }
-.markdown-body pre code { @apply bg-transparent p-0; }
-.markdown-body a { @apply text-brand underline; }
-.markdown-body strong { @apply font-semibold text-slate-900 dark:text-slate-50; }
-.markdown-body hr { @apply my-3 border-slate-200 dark:border-slate-800; }
-.markdown-body table { @apply w-full mb-2 border-collapse text-sm; }
-.markdown-body th, .markdown-body td { @apply border border-slate-200 dark:border-slate-800 px-2.5 py-1.5 text-left align-top; }
-.markdown-body th { @apply bg-slate-100 dark:bg-slate-800 font-medium; }
-.markdown-body table + p, .markdown-body p + table { @apply mt-2; }
+/* ---- Chat screen -------------------------------------------------- */
+:root {
+  --paper: 255 255 255;
+  --side: 238 243 246;
+  --bubble: 238 243 246;
+  --raised: 255 255 255;
+  --ink: 24 35 45;
+  --muted: 84 100 113;
+  --line: 214 223 230;
+  --accent: 11 107 100;
+  --on-accent: 255 255 255;
+  color-scheme: light;
+}
+/* Set by the script in app/page.tsx. Separate from Tailwind's .dark class,
+   so choosing dark here does not restyle the admin pages. */
+:root[data-chat-theme='dark'] {
+  --paper: 24 31 38;
+  --side: 18 24 30;
+  --bubble: 44 55 66;
+  --raised: 35 44 53;
+  --ink: 229 236 241;
+  --muted: 154 170 182;
+  --line: 52 64 75;
+  --accent: 94 203 189;
+  --on-accent: 10 38 36;
+  color-scheme: dark;
+}
+
+.markdown-body { line-height: 1.7; overflow-wrap: anywhere; }
+.markdown-body > :first-child { margin-top: 0; }
+.markdown-body > :last-child { margin-bottom: 0; }
+.markdown-body p { margin: 0 0 0.85em; }
+.markdown-body :is(h1, h2, h3, h4) { font-size: 1.08em; font-weight: 700; margin: 1.3em 0 0.45em; }
+.markdown-body ul { list-style: disc; padding-left: 1.35em; margin: 0 0 0.85em; }
+.markdown-body ol { list-style: decimal; padding-left: 1.5em; margin: 0 0 0.85em; }
+.markdown-body li { margin: 0.3em 0; padding-left: 0.15em; }
+.markdown-body li::marker { color: rgb(var(--muted)); }
+.markdown-body li > p { margin-bottom: 0.3em; }
+.markdown-body li > :is(ul, ol) { margin: 0.3em 0; }
+.markdown-body strong { font-weight: 700; }
+.markdown-body a { color: rgb(var(--accent)); text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+.markdown-body a:hover { text-decoration-thickness: 2px; }
+.markdown-body code { background: rgb(var(--side)); border-radius: 5px; padding: 0.12em 0.35em; font-size: 0.88em; }
+.markdown-body pre { background: rgb(var(--side)); border-radius: 10px; padding: 0.9em 1em; overflow-x: auto; margin: 0 0 0.85em; }
+.markdown-body pre code { background: none; padding: 0; }
+.markdown-body hr { border-color: rgb(var(--line)); margin: 1.2em 0; }
+.markdown-body .table-scroll { overflow-x: auto; margin: 0 0 0.85em; }
+.markdown-body table { border-collapse: collapse; width: 100%; font-size: 0.94em; overflow-wrap: normal; }
+.markdown-body :is(th, td) { border-bottom: 1px solid rgb(var(--line)); padding: 0.55em 1.2em 0.55em 0; text-align: left; vertical-align: top; }
+.markdown-body th { font-weight: 700; }
+
+.typing-dot { width: 7px; height: 7px; border-radius: 50%; background: rgb(var(--muted)); animation: typing 1.2s infinite ease-in-out; }
+.typing-dot:nth-child(2) { animation-delay: 0.15s; }
+.typing-dot:nth-child(3) { animation-delay: 0.3s; }
+@keyframes typing { 0%, 60%, 100% { opacity: 0.3; } 30% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .typing-dot { animation: none; opacity: 0.6; }
+}
 
 /* Shared form input style used across admin singleton-record forms
    (Profile, Personal Info, Career Goals, AI Instructions). Previously
