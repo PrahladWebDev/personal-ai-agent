@@ -231,10 +231,20 @@ export function filterProjectsByTechnology(projects: UnifiedProject[], tech: str
   return projects.filter((p) => matches(p.technologies, `${p.name} ${p.description ?? ''}`));
 }
 
-/** Newest first by repository date; projects without one keep their listed order at the end. */
+/**
+ * Newest first. Documented projects keep their own order, because
+ * knowledge.json lists them newest first and that is right even when GitHub
+ * could not be synced. A repository that is not documented yet comes first
+ * only when it is certain to be newer than the first documented project.
+ */
 export function sortByNewest(projects: UnifiedProject[]): UnifiedProject[] {
   const time = (p: UnifiedProject) => (p.createdAt ? new Date(p.createdAt).getTime() : 0);
-  return [...projects].sort((a, b) => time(b) - time(a));
+  const documented = projects.filter((p) => p.source !== 'github');
+  const others = projects.filter((p) => p.source === 'github').sort((a, b) => time(b) - time(a));
+  if (!documented.length) return others;
+  const newest = time(documented[0]);
+  const isNewer = (p: UnifiedProject) => newest > 0 && time(p) > newest;
+  return [...others.filter(isNewer), ...documented, ...others.filter((p) => !isNewer(p))];
 }
 
 export async function getProjectCounts(includePrivate = false, loaded?: UnifiedProject[]) {

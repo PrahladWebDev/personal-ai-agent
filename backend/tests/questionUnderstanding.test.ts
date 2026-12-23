@@ -1,7 +1,7 @@
 import { isUnreadable, normalizeQuestion } from '../src/ai/queryNormalizer';
 import { classifyIntent, technologyMatcher } from '../src/ai/intent';
 import { matchProjects } from '../src/rag/projectMatcher';
-import { UnifiedProject } from '../src/rag/knowledgeBase';
+import { sortByNewest, UnifiedProject } from '../src/rag/knowledgeBase';
 import { totalExperience } from '../src/rag/contextBuilder';
 import { createThinkFilter } from '../src/ai/thinkFilter';
 import { findProblems, loadKnowledgeFile } from '../src/database/seedKnowledge';
@@ -148,5 +148,16 @@ describe('knowledge.json', () => {
     expect(problems.join('\n')).toMatch(/needs an endDate/);
     expect(problems.join('\n')).toMatch(/listed twice/);
     expect(problems.join('\n')).toMatch(/unknown category "Frontned"/);
+  });
+});
+
+describe('sortByNewest', () => {
+  const p = (name: string, source: string, createdAt: string | null) => ({ name, source, createdAt }) as UnifiedProject;
+  const names = (list: UnifiedProject[]) => sortByNewest(list).map((x) => x.name);
+  it('keeps the listed order when only older projects have a GitHub date', () => {
+    expect(names([p('Ansuljhi', 'manual', null), p('Picker', 'manual+github', '2026-09-26'), p('repo', 'github', '2026-09-30')])).toEqual(['Ansuljhi', 'Picker', 'repo']);
+  });
+  it('puts a brand-new repository first', () => {
+    expect(names([p('Ansuljhi', 'manual+github', '2026-12-22'), p('new', 'github', '2026-12-30')])).toEqual(['new', 'Ansuljhi']);
   });
 });

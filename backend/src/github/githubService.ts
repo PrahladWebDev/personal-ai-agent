@@ -23,10 +23,24 @@ interface GitHubRepo {
   private: boolean;
 }
 
-function authHeaders(): Record<string, string> {
-  return env.githubToken
-    ? { Authorization: `Bearer ${env.githubToken}`, Accept: 'application/vnd.github+json' }
-    : { Accept: 'application/vnd.github+json' };
+// Set once GitHub refuses the configured token (expired or revoked).
+let tokenRejected = false;
+
+/**
+ * GET with the configured token. Everything read here is public, so when
+ * GitHub answers 401 the request is repeated without the token instead of
+ * failing the whole sync. Without a token GitHub allows 60 requests an hour.
+ */
+async function githubGet(path: string, accept = 'application/vnd.github+json'): Promise<globalThis.Response> {
+  if (env.githubToken && !tokenRejected) {
+    const res = await fetch(`${GITHUB_API}${path}`, {
+      headers: { Accept: accept, Authorization: `Bearer ${env.githubToken}` },
+    });
+    if (res.status !== 401) return res;
+    if (!tokenRejected) logger.warn('GitHub rejected GITHUB_TOKEN (expired or revoked). Continuing without it.');
+    tokenRejected = true;
+  }
+  return fetch(`${GITHUB_API}${path}`, { headers: { Accept: accept } });
 }
 
 /** Builds the same indexable text used by githubController.includeGithubRepo,
@@ -67,9 +81,7 @@ function buildRepoIndexText(repo: {
  * never flip an existing row's flag back to true here).
  */
 export async function syncGithubRepos(username: string): Promise<{ synced: number; indexed: number }> {
-  const reposRes = await fetch(`${GITHUB_API}/users/${username}/repos?per_page=100&sort=updated`, {
-    headers: authHeaders(),
-  });
+  const reposRes = await githubGet(`/users/${username}/repos?per_page=100&sort=updated`);
 
   if (!reposRes.ok) {
     throw new ApiError(`GitHub API error (${reposRes.status})`, 502, 'GITHUB_API_ERROR');
@@ -161,16 +173,14 @@ export async function syncGithubRepos(username: string): Promise<{ synced: numbe
 // Both return undefined when GitHub refused or failed (rate limit, outage),
 // so a bad moment at GitHub never wipes data that was synced before.
 async function fetchReadme(fullName: string): Promise<string | null | undefined> {
-  const res = await fetch(`${GITHUB_API}/repos/${fullName}/readme`, {
-    headers: { ...authHeaders(), Accept: 'application/vnd.github.raw+json' },
-  });
+  const res = await githubGet(`/repos/${fullName}/readme`, 'application/vnd.github.raw+json');
   if (res.status === 404) return null;
   if (!res.ok) return undefined;
   return res.text();
 }
 
 async function fetchLanguages(fullName: string): Promise<Record<string, number> | undefined> {
-  const res = await fetch(`${GITHUB_API}/repos/${fullName}/languages`, { headers: authHeaders() });
+  const res = await githubGet(`/repos/${fullName}/languages`);
   if (!res.ok) return undefined;
   return (await res.json()) as Record<string, number>;
 }
