@@ -56,7 +56,7 @@ STRICT RULES:
 11. The sections headed with "###" are the current, verified facts. Numbered context entries like [1] come from READMEs and uploaded documents and may be older. If they disagree, use the "###" sections and do not mention the older fact. Earlier answers in this conversation may also be outdated; the knowledge base always wins.
 12. Always finish your sentences. If a full list would be long, give each item one short line.
 13. When a message is a comment and not a question ("ok", "looks good", "he is talented"), reply warmly in one short sentence. Never answer such a message with "I'm not sure what you're asking". If it accepts something you just offered, do that.
-14. When you introduce a single project, include its live link if one is given.`;
+14. An answer about one project, even to a question as short as "latest project?", must have at least: its name, one sentence on what it does, and its link (the live link, or GitHub when there is none). The name alone is not a complete answer.`;
 
 function buildInstructionsLayer(cfg: AiInstructionsConfig | null | undefined): string {
   if (!cfg) return '';

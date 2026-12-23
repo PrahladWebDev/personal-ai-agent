@@ -103,7 +103,7 @@ async function buildCoreFacts(projects: kb.UnifiedProject[]): Promise<Structured
     personal?.languages?.length ? `Languages spoken: ${personal.languages.join(', ')}` : '',
     career?.current_goal ? `Availability: ${career.current_goal}` : '',
     projects.length ? `Projects (${projects.length} in total): ${projects.map((p) => p.name).join(', ')}` : '',
-    newest ? `Latest project: ${newest.name}` : '',
+    newest ? `Latest project: ${[newest.name, newest.description, newest.liveUrl ?? newest.githubUrl].filter(Boolean).join(' | ')}` : '',
     profile?.email ? `Email: ${profile.email}` : '',
     ...links.map((l: any) => `${l.platform}: ${l.url}`),
   ];
