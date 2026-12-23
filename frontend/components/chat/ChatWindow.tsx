@@ -218,7 +218,7 @@ export function ChatWindow({ agentName, links }: { agentName: string; links: Pro
                 const el = e.currentTarget;
                 setAtBottom(el.scrollHeight - el.scrollTop - el.clientHeight < 60);
               }}
-              className="min-h-0 flex-1 overflow-y-auto px-4"
+              className="min-h-0 flex-1 overflow-y-auto px-4 [scrollbar-gutter:stable_both-edges]"
             >
               <div className="mx-auto max-w-[720px] space-y-7 pb-10 pt-4">
                 {messages.map((m, i) => (

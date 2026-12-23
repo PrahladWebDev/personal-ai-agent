@@ -9,6 +9,7 @@ import { retrieveRelevantChunks } from '../rag/retrieval';
 import { buildMessages, RetrievedChunk } from '../rag/promptBuilder';
 import { classifyIntent } from '../ai/intent';
 import { isUnreadable, normalizeQuestion } from '../ai/queryNormalizer';
+import { smallTalkReply } from '../ai/smallTalk';
 import { buildStructuredContext } from '../rag/contextBuilder';
 import { matchProjects } from '../rag/projectMatcher';
 import { getAiInstructions, getProfile, getSkills, getUnifiedProjects } from '../rag/knowledgeBase';
@@ -81,13 +82,15 @@ export const chat = asyncHandler(async (req: Request, res: Response) => {
   ]);
   const profileName = profile?.name || '';
 
-  if (isUnreadable(sanitized)) {
-    const reply = unclearMessage(profileName.split(' ')[0]);
+  const firstName = profileName.split(' ')[0];
+  const smallTalk = smallTalkReply(sanitized, firstName || 'him');
+  if (smallTalk || isUnreadable(sanitized)) {
+    const reply = smallTalk ?? unclearMessage(firstName);
     send('token', reply);
     send('sources', []);
     send('done', { conversationId: convoId });
     res.end();
-    await persist(convoId, message, reply, [], false);
+    await persist(convoId, message, reply, [], smallTalk !== null);
     return;
   }
 
