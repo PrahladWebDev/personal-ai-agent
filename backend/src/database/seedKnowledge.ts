@@ -221,6 +221,8 @@ const SINGLETONS: Record<string, { table: string; required: string[]; columns: (
     table: 'personal_info',
     required: [],
     columns: (i) => ({
+      gender: i.gender ?? null,
+      date_of_birth: i.dateOfBirth ?? null,
       short_introduction: i.shortIntroduction ?? null,
       detailed_biography: i.detailedBiography ?? null,
       current_focus: i.currentFocus ?? null,
@@ -260,6 +262,10 @@ export function findProblems(data: KnowledgeFile): string[] {
   for (const [name, { required }] of Object.entries(SINGLETONS)) {
     if (!file[name]) continue;
     for (const field of required) if (!file[name][field]) problems.push(`${name}: "${field}" is missing`);
+  }
+  const born = file.personal?.dateOfBirth;
+  if (born && (!/^\d{4}-\d{2}-\d{2}$/.test(born) || Number.isNaN(Date.parse(born)))) {
+    problems.push('personal: dateOfBirth must look like 2002-12-08');
   }
   for (const [name, section] of Object.entries(SECTIONS)) {
     if (file[name] === undefined) continue;

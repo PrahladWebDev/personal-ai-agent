@@ -17,6 +17,8 @@
     "professionalInterests": "Multi-tenant SaaS architecture, real-time systems (Socket.IO, WebRTC), authentication and authorization design, and full-stack DevOps."
   },
   "personal": {
+    "gender": "Male",
+    "dateOfBirth": "2002-12-08",
     "shortIntroduction": "Prahlad Singh is a full-stack developer based in Gurgaon, India, working across the MERN/MEVN stack.",
     "detailedBiography": "He is originally from Bhartaul, Bareilly, Uttar Pradesh, and is now based in Gurgaon, Haryana. He holds an MCA from Dr. A.P.J. Abdul Kalam Technical University and a BCA from Mahatma Jyotiba Phule Rohilkhand University. He designs, builds and deploys his own projects end-to-end on his own VPS under prahladsingh.in.",
     "currentFocus": "Healthcare web applications at Mydocin IT Solution, and shipping his own products.",

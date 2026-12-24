@@ -26,6 +26,15 @@ function educationLine(e: any): string {
   return `${subject ? `${subject} at ` : ''}${e.institution}${range ? ` (${range})` : ''}`;
 }
 
+/** Today in India, where he lives; the server clock runs on UTC. */
+const todayIso = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(new Date());
+
+/** Full years between two 'YYYY-MM-DD' dates. */
+export function ageOn(born: string, today: string): number {
+  const years = Number(today.slice(0, 4)) - Number(born.slice(0, 4));
+  return today.slice(5, 10) < born.slice(5, 10) ? years - 1 : years;
+}
+
 /** Total time worked, counted up to today, with overlapping jobs counted once. */
 export function totalExperience(jobs: any[], today = new Date()): string | null {
   const spans = jobs
@@ -91,7 +100,7 @@ async function buildCoreFacts(projects: kb.UnifiedProject[]): Promise<Structured
   const newest = kb.sortByNewest(projects)[0];
 
   const lines = [
-    `Today's date: ${fmtDate(new Date().toISOString())}`,
+    `Today's date: ${fmtDate(todayIso())}`,
     profile?.name ? `Name: ${profile.name}` : '',
     profile?.title ? `Title: ${profile.title}` : '',
     profile?.short_bio ? `Summary: ${profile.short_bio}` : '',
@@ -100,6 +109,10 @@ async function buildCoreFacts(projects: kb.UnifiedProject[]): Promise<Structured
     ...previous.map((e: any) => `Previous job: ${e.role} at ${e.company} (${jobRange(e)})`),
     experience ? `Total professional experience as of today: ${experience}` : '',
     ...education.map((e: any) => `Education: ${educationLine(e)}`),
+    personal?.gender ? `Gender: ${personal.gender}` : '',
+    personal?.date_of_birth
+      ? `Date of birth: ${fmtDate(personal.date_of_birth)} (age ${ageOn(personal.date_of_birth, todayIso())} today)`
+      : '',
     personal?.languages?.length ? `Languages spoken: ${personal.languages.join(', ')}` : '',
     career?.current_goal ? `Availability: ${career.current_goal}` : '',
     projects.length ? `Projects (${projects.length} in total): ${projects.map((p) => p.name).join(', ')}` : '',

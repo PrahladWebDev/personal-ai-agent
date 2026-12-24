@@ -91,6 +91,16 @@ function buildInstructionsLayer(cfg: AiInstructionsConfig | null | undefined): s
   return lines.join('\n');
 }
 
+/**
+ * "tabkit kya hai" was sometimes answered in Devanagari. Which letters the
+ * visitor typed is easy to see here, so the model is told instead of asked.
+ */
+export function scriptHint(question: string): string {
+  if (/\p{Script=Devanagari}/u.test(question)) return 'Reply in Hindi, in Devanagari letters.';
+  if (/[^\p{Script=Latin}\P{L}]/u.test(question)) return '';
+  return 'Use only Latin (English) letters in the reply. If the question is Hinglish, reply in Hinglish such as "Tabkit ek web app hai". Never use Devanagari.';
+}
+
 export function buildMessages(
   profileName: string,
   question: string,
@@ -120,7 +130,7 @@ export function buildMessages(
       role: 'user',
       content: `KNOWLEDGE BASE:\n${knowledgeBase}\n\nQUESTION: ${question}${
         likelyMeaning ? `\nLIKELY MEANING: ${likelyMeaning}` : ''
-      }`,
+      }${scriptHint(question) ? `\nREPLY SCRIPT: ${scriptHint(question)}` : ''}`,
     },
   ];
 

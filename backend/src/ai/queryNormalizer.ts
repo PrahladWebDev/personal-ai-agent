@@ -25,7 +25,7 @@ const SHORTHAND: Record<string, string> = {
   kya: 'what', kyaa: 'what', kaun: 'who', kon: 'who', kaha: 'where', kahan: 'where', kidhar: 'where',
   kab: 'when', kaise: 'how', kitna: 'how many', kitne: 'how many', kitni: 'how many', kaunsa: 'which',
   konsa: 'which', kaunse: 'which', konse: 'which', hai: 'is', hain: 'are', tha: 'was', aur: 'and',
-  naam: 'name', kaam: 'work', karta: 'does', karte: 'does', krta: 'does', krte: 'does', naukri: 'job',
+  naam: 'name', kaam: 'work', karta: 'does', karte: 'does', krta: 'does', krte: 'does', naukri: 'job', umar: 'age', umr: 'age', janamdin: 'birthday', dob: 'date of birth', bday: 'birthday',
   padhai: 'education', padhayi: 'education', padha: 'studied', uska: 'his', uske: 'his', uski: 'his',
   iska: 'his', iske: 'his', iski: 'his', banaya: 'built', banaye: 'built', banayi: 'built', banaya_hai: 'built',
   bare: 'about', baare: 'about', batao: 'tell me', btao: 'tell me', bata: 'tell me', dikhao: 'show me',
@@ -43,7 +43,7 @@ const VOCABULARY = [
   'application', 'applications', 'goals', 'learning', 'available', 'freelance', 'strongest', 'repository',
   'repositories', 'background', 'employer', 'studied', 'built', 'developed', 'biography', 'introduction',
   'javascript', 'typescript', 'python', 'react', 'angular', 'express', 'mongodb', 'mysql', 'postgresql',
-  'redis', 'docker', 'kubernetes', 'nginx', 'electron', 'webrtc',
+  'gender', 'birthday', 'redis', 'docker', 'kubernetes', 'nginx', 'electron', 'webrtc',
 ];
 
 /** Common words that sit close to a vocabulary word and must stay as typed. */
@@ -64,6 +64,7 @@ const COMMON = new Set(
   come came go goes going gone take took put set let lets look looking think thought feel mean means kind sort type types
   famous proper property hobbit scale still skull rest interest interesting interested explain describe detail details compare
   mail java node vue nest spring php html css linux git expo mern mevn socket remote salary notice period back post client clients
+ male female age old born birth
   startup details detail near does prahlad singh
   difference different versus tool tools stack brief summary summarize summarise complete list`).split(/\s+/)
 );
