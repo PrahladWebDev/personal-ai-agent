@@ -99,6 +99,7 @@ See `.env.example` for the full list. The important ones:
 | `JWT_SECRET` | Long random string signing admin session cookies |
 | `GROQ_API_KEY` / `GROQ_MODEL` | Chat generation. Use a currently-supported model — check https://console.groq.com/docs/models rather than hardcoding one that may be deprecated. |
 | `GROQ_FALLBACK_MODELS` | Models to try, in order, when the main one is rate limited, retired or returns nothing |
+| `CHAT_EMBED_ORIGINS` | Other sites that may show the chat, comma separated. They can only call the chat endpoint |
 | `EMBEDDING_MODEL` | Local embedding model (default: `Xenova/all-MiniLM-L6-v2`) |
 | `GITHUB_TOKEN` | Optional, raises GitHub API rate limits during sync |
 | `CHAT_RATE_LIMIT_PER_MIN` | Public chat rate limiting |

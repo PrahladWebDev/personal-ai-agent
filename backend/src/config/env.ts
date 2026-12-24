@@ -35,6 +35,13 @@ allowedOrigins: (process.env.FRONTEND_URL || 'http://localhost:3000')
   .split(',')
   .map((s) => s.trim()),
 
+  // Other sites that may show the chat (the portfolio's floating assistant).
+  // They can only call the chat endpoint, and never with cookies.
+  chatEmbedOrigins: (process.env.CHAT_EMBED_ORIGINS ?? 'https://prahladsingh.in,https://www.prahladsingh.in')
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean),
+
   chatRateLimitPerMin: parseInt(process.env.CHAT_RATE_LIMIT_PER_MIN || '10', 10),
   maxQuestionLength: parseInt(process.env.MAX_QUESTION_LENGTH || '500', 10),
   maxContextChunks: parseInt(process.env.MAX_CONTEXT_CHUNKS || '8', 10),

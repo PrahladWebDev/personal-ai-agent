@@ -21,15 +21,16 @@ export function createApp() {
   app.set('trust proxy', 1);
 
   app.use(helmet());
- app.use(
-  cors({
-    origin: (origin, callback) => {
-      if (!origin || env.allowedOrigins.includes(origin)) return callback(null, true);
+  app.use(
+    cors((req, callback) => {
+      const origin = req.headers.origin;
+      if (!origin || env.allowedOrigins.includes(origin)) return callback(null, { origin: true, credentials: true });
+      if (env.chatEmbedOrigins.includes(origin) && req.path === '/api/ai/chat') {
+        return callback(null, { origin: true, credentials: false, methods: ['POST'], maxAge: 86400 });
+      }
       callback(new Error('Not allowed by CORS'));
-    },
-    credentials: true,
-  })
-);
+    })
+  );
   app.use(compression());
   app.use(cookieParser());
   app.use(express.json({ limit: '1mb' }));
