@@ -2,7 +2,7 @@ import { readFileSync } from 'fs';
 import path from 'path';
 import { chunkText } from './chunker';
 import { normalizeQuestion } from '../ai/queryNormalizer';
-import { labelled } from '../ai/embeddings';
+import { labelled } from '../ai/embeddingModels';
 
 /**
  * Compares embedding models on the real knowledge file: does the right fact

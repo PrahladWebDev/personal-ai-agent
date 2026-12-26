@@ -2,7 +2,8 @@ import { createHash } from 'crypto';
 import { pool } from '../database/pool';
 import { env } from '../config/env';
 import { chunkText } from './chunker';
-import { FIRST_MODEL, getEmbedding, getEmbeddings, toVectorLiteral } from '../ai/embeddings';
+import { getEmbedding, getEmbeddings, toVectorLiteral } from '../ai/embeddings';
+import { FIRST_MODEL } from '../ai/embeddingModels';
 
 /**
  * Keeps document_chunks in sync with structured knowledge (skills,

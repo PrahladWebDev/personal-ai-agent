@@ -14,7 +14,7 @@ import { buildStructuredContext } from '../rag/contextBuilder';
 import { matchProjects } from '../rag/projectMatcher';
 import { getAiInstructions, getProfile, getSkills, getUnifiedProjects } from '../rag/knowledgeBase';
 import { reindexAllKnowledge } from '../rag/reindexAll';
-import { similarityLimits } from '../ai/embeddings';
+import { similarityLimits } from '../ai/embeddingModels';
 import { isSuspiciousInput, sanitizeForPrompt } from '../security/promptInjection';
 import { logger } from '../utils/logger';
 
@@ -178,7 +178,7 @@ function pickSources(namedProjects: { id: string; name: string }[], chunks: Retr
   const candidates: AnswerSource[] = [
     ...namedProjects.map((p) => ({ sourceType: 'project', sourceId: p.id, label: `Project Knowledge: ${p.name}` })),
     ...chunks
-      .filter((c) => (c.similarity ?? 0) >= similarityLimits().cite)
+      .filter((c) => (c.similarity ?? 0) >= similarityLimits(env.embeddingModel).cite)
       .map((c) => ({ sourceType: c.sourceType, sourceId: c.sourceId, label: c.label })),
   ];
   const seen = new Set<string>();

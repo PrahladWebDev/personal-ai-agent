@@ -1,5 +1,6 @@
 import { pool } from '../database/pool';
-import { getEmbedding, similarityLimits, toVectorLiteral } from '../ai/embeddings';
+import { getEmbedding, toVectorLiteral } from '../ai/embeddings';
+import { similarityLimits } from '../ai/embeddingModels';
 import { RetrievedChunk } from './promptBuilder';
 import { env } from '../config/env';
 
@@ -51,7 +52,7 @@ export async function retrieveRelevantChunks(
   // the right chunk being right there. Always keep the top couple of
   // ranked candidates; only apply the score floor beyond that.
   const KEEP_TOP_REGARDLESS = 2;
-  const { keep } = similarityLimits();
+  const { keep } = similarityLimits(env.embeddingModel);
 
   return rows
     .filter((r, i) => i < KEEP_TOP_REGARDLESS || r.similarity > keep)

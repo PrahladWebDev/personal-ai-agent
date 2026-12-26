@@ -1,4 +1,4 @@
-import { labelled, similarityLimits } from '../src/ai/embeddings';
+import { labelled, similarityLimits } from '../src/ai/embeddingModels';
 
 describe('embedding models', () => {
   it('labels texts for E5 models only', () => {
