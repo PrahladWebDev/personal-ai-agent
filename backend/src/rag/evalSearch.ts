@@ -15,7 +15,7 @@ import { labelled } from '../ai/embeddings';
  * embeddings (projectMatcher.ts). Hindi and Hinglish ones ask the same thing
  * as the English one, so the columns can be compared.
  */
-const MODELS = ['Xenova/all-MiniLM-L6-v2', 'Xenova/paraphrase-multilingual-MiniLM-L12-v2'];
+const MODELS = ['Xenova/all-MiniLM-L6-v2', 'Xenova/multilingual-e5-small'];
 const LANGUAGES = ['English', 'Hindi', 'Hinglish'] as const;
 
 /** [the item that answers it, English, Hindi, Hinglish] */

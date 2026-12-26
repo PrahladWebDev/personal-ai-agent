@@ -35,6 +35,15 @@ export function labelled(model: string, text: string, side: 'query' | 'passage')
   return /(^|[/-])e5-/i.test(model) ? `${side}: ${text}` : text;
 }
 
+/**
+ * How similar a chunk must be to be passed on (`keep`) and to be shown as a
+ * source (`cite`). E5 scores everything between about 0.75 and 0.87, so its
+ * limits sit much higher than those of the MiniLM models.
+ */
+export function similarityLimits(model: string = env.embeddingModel): { keep: number; cite: number } {
+  return /(^|[/-])e5-/i.test(model) ? { keep: 0.78, cite: 0.825 } : { keep: 0.2, cite: 0.35 };
+}
+
 export async function getEmbedding(text: string, side: 'query' | 'passage' = 'passage'): Promise<number[]> {
   const embedder = await getEmbedder();
   const output = await embedder(labelled(env.embeddingModel, text, side), { pooling: 'mean', normalize: true });

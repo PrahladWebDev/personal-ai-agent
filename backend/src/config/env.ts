@@ -26,7 +26,7 @@ export const env = {
     .map((s) => s.trim())
     .filter(Boolean),
 
-  embeddingModel: process.env.EMBEDDING_MODEL || 'Xenova/paraphrase-multilingual-MiniLM-L12-v2',
+  embeddingModel: process.env.EMBEDDING_MODEL || 'Xenova/multilingual-e5-small',
   embeddingDim: parseInt(process.env.EMBEDDING_DIM || '384', 10),
 
   githubToken: process.env.GITHUB_TOKEN || '',

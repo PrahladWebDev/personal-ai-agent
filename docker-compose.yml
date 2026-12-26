@@ -37,6 +37,9 @@ services:
       interval: 15s
       timeout: 5s
       retries: 5
+    # The multilingual search model peaks near 1 GB without this, about 750 MB with it.
+    environment:
+      NODE_OPTIONS: --max-old-space-size=512
     mem_limit: 1536m
 
   frontend:
