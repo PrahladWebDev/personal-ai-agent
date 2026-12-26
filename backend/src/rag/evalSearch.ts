@@ -2,6 +2,7 @@ import { readFileSync } from 'fs';
 import path from 'path';
 import { chunkText } from './chunker';
 import { normalizeQuestion } from '../ai/queryNormalizer';
+import { labelled } from '../ai/embeddings';
 
 /**
  * Compares embedding models on the real knowledge file: does the right fact
@@ -84,16 +85,16 @@ async function main() {
 
   for (const model of models) {
     const embed = await pipeline('feature-extraction', model);
-    const vector = async (text: string) => (await embed(text, { pooling: 'mean', normalize: true })).data as Float32Array;
+    const vector = async (text: string, side: 'query' | 'passage') => (await embed(labelled(model, text, side), { pooling: 'mean', normalize: true })).data as Float32Array;
     const index: Float32Array[] = [];
-    for (const chunk of chunks) index.push(await vector(chunk.text));
+    for (const chunk of chunks) index.push(await vector(chunk.text, 'passage'));
 
     console.log(model);
     for (const [column, language] of LANGUAGES.entries()) {
       let first = 0, topFour = 0;
       const missed: string[] = [];
       for (const [item, ...asked] of QUESTIONS) {
-        const q = await vector(normalizeQuestion(asked[column]));
+        const q = await vector(normalizeQuestion(asked[column]), 'query');
         const ranked = index
           .map((v, i) => ({ item: chunks[i].item, score: v.reduce((sum, x, k) => sum + x * q[k], 0) }))
           .sort((a, b) => b.score - a.score);

@@ -28,7 +28,7 @@ export async function retrieveRelevantChunks(
   opts: { visibility: 'public' | 'public_and_private'; limit?: number } = { visibility: 'public' }
 ): Promise<RetrievedChunk[]> {
   const limit = opts.limit ?? env.maxContextChunks;
-  const embedding = await getEmbedding(query);
+  const embedding = await getEmbedding(query, 'query');
   const vectorLiteral = toVectorLiteral(embedding);
 
   const visibilityClause = opts.visibility === 'public' ? `AND visibility = 'public'` : '';

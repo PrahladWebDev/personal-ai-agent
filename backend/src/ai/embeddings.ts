@@ -30,9 +30,14 @@ async function getEmbedder() {
   return embedderPromise;
 }
 
-export async function getEmbedding(text: string): Promise<number[]> {
+/** E5 models are trained with a label that says which side of the search a text is on. */
+export function labelled(model: string, text: string, side: 'query' | 'passage'): string {
+  return /(^|[/-])e5-/i.test(model) ? `${side}: ${text}` : text;
+}
+
+export async function getEmbedding(text: string, side: 'query' | 'passage' = 'passage'): Promise<number[]> {
   const embedder = await getEmbedder();
-  const output = await embedder(text, { pooling: 'mean', normalize: true });
+  const output = await embedder(labelled(env.embeddingModel, text, side), { pooling: 'mean', normalize: true });
   return Array.from(output.data as Float32Array);
 }
 
