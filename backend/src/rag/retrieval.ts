@@ -1,5 +1,6 @@
 import { pool } from '../database/pool';
 import { getEmbedding, toVectorLiteral } from '../ai/embeddings';
+import { similarityLimits } from '../ai/embeddingModels';
 import { RetrievedChunk } from './promptBuilder';
 import { env } from '../config/env';
 
@@ -28,7 +29,7 @@ export async function retrieveRelevantChunks(
   opts: { visibility: 'public' | 'public_and_private'; limit?: number } = { visibility: 'public' }
 ): Promise<RetrievedChunk[]> {
   const limit = opts.limit ?? env.maxContextChunks;
-  const embedding = await getEmbedding(query);
+  const embedding = await getEmbedding(query, 'query');
   const vectorLiteral = toVectorLiteral(embedding);
 
   const visibilityClause = opts.visibility === 'public' ? `AND visibility = 'public'` : '';
@@ -44,17 +45,17 @@ export async function retrieveRelevantChunks(
   );
 
   // rows are already ORDER BY similarity DESC (closest vector first).
-  // A flat `similarity > 0.2` cutoff throws away the whole result set
+  // A flat cutoff throws away the whole result set
   // for short or typo'd questions, where even the best-ranked match can
   // score just under the threshold with this small local embedding
   // model - producing a false "not enough information" answer despite
   // the right chunk being right there. Always keep the top couple of
   // ranked candidates; only apply the score floor beyond that.
   const KEEP_TOP_REGARDLESS = 2;
-  const MIN_SIMILARITY = 0.2;
+  const { keep } = similarityLimits(env.embeddingModel);
 
   return rows
-    .filter((r, i) => i < KEEP_TOP_REGARDLESS || r.similarity > MIN_SIMILARITY)
+    .filter((r, i) => i < KEEP_TOP_REGARDLESS || r.similarity > keep)
     .map((r) => ({
       content: r.content,
       sourceType: r.source_type,

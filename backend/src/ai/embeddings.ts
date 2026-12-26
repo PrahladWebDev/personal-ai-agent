@@ -1,10 +1,11 @@
 import { env } from '../config/env';
+import { labelled } from './embeddingModels';
 
 /**
  * Local embedding generation using transformers.js (@xenova/transformers).
  * Runs entirely on the VPS CPU - no external embedding API, no cost, and
  * no personal data leaves the server just to build vectors. Model is
- * small enough (~90MB, 384-dim output) to run comfortably on a 4GB VPS.
+ * small enough (~120MB, 384-dim output) to run comfortably on a 4GB VPS.
  *
  * The pipeline is loaded once and cached (singleton) since loading it is
  * the expensive part.
@@ -27,9 +28,9 @@ async function getEmbedder() {
   return embedderPromise;
 }
 
-export async function getEmbedding(text: string): Promise<number[]> {
+export async function getEmbedding(text: string, side: 'query' | 'passage' = 'passage'): Promise<number[]> {
   const embedder = await getEmbedder();
-  const output = await embedder(text, { pooling: 'mean', normalize: true });
+  const output = await embedder(labelled(env.embeddingModel, text, side), { pooling: 'mean', normalize: true });
   return Array.from(output.data as Float32Array);
 }
 

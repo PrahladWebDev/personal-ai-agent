@@ -3,6 +3,7 @@ import { extractText, cleanText } from './extractText';
 import { chunkText } from '../rag/chunker';
 import { getEmbeddings, toVectorLiteral } from '../ai/embeddings';
 import { logger } from '../utils/logger';
+import { env } from '../config/env';
 
 /**
  * Full document processing pipeline:
@@ -42,7 +43,7 @@ export async function processDocument(documentId: string) {
           toVectorLiteral(embeddings[i]),
           doc.category,
           doc.visibility,
-          JSON.stringify({ name: doc.title, chunkIndex: i }),
+          JSON.stringify({ name: doc.title, chunkIndex: i, model: env.embeddingModel }),
         ]
       );
     }

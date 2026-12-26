@@ -2,7 +2,8 @@ import { createHash } from 'crypto';
 import { pool } from '../database/pool';
 import { env } from '../config/env';
 import { chunkText } from './chunker';
-import { getEmbeddings, toVectorLiteral } from '../ai/embeddings';
+import { getEmbedding, getEmbeddings, toVectorLiteral } from '../ai/embeddings';
+import { FIRST_MODEL } from '../ai/embeddingModels';
 
 /**
  * Keeps document_chunks in sync with structured knowledge (skills,
@@ -64,7 +65,7 @@ export async function indexKnowledgeItem(params: {
           sourceId,
           category ?? null,
           visibility,
-          JSON.stringify({ name, chunkIndex: i, hash }),
+          JSON.stringify({ name, chunkIndex: i, hash, model: env.embeddingModel }),
         ]
       );
     }
@@ -82,4 +83,24 @@ export async function deindexKnowledgeItem(sourceType: string, sourceId: string)
     sourceType,
     sourceId,
   ]);
+}
+
+/**
+ * Embeds again whatever was embedded by another model, uploaded documents
+ * included. Vectors of two models cannot be compared, so leftovers would
+ * turn up in the wrong answers. Does nothing while the model stays the same.
+ */
+export async function reembedOldChunks(): Promise<number> {
+  const { rows } = await pool.query(
+    `SELECT id, content FROM document_chunks WHERE COALESCE(metadata->>'model', $1) <> $2`,
+    [FIRST_MODEL, env.embeddingModel]
+  );
+  for (const row of rows) {
+    const embedding = await getEmbedding(row.content);
+    await pool.query(
+      `UPDATE document_chunks SET embedding = $2::vector, metadata = COALESCE(metadata, '{}'::jsonb) || $3::jsonb WHERE id = $1`,
+      [row.id, toVectorLiteral(embedding), JSON.stringify({ model: env.embeddingModel })]
+    );
+  }
+  return rows.length;
 }

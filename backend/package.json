@@ -11,6 +11,7 @@
     "migrate": "ts-node src/database/migrate.ts",
     "create-admin": "ts-node src/database/createAdmin.ts",
     "seed": "ts-node src/database/seedKnowledge.ts",
+    "eval:search": "ts-node src/rag/evalSearch.ts",
     "test": "jest"
   },
   "dependencies": {
