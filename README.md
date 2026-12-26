@@ -100,7 +100,7 @@ See `.env.example` for the full list. The important ones:
 | `GROQ_API_KEY` / `GROQ_MODEL` | Chat generation. Use a currently-supported model — check https://console.groq.com/docs/models rather than hardcoding one that may be deprecated. |
 | `GROQ_FALLBACK_MODELS` | Models to try, in order, when the main one is rate limited, retired or returns nothing |
 | `CHAT_EMBED_ORIGINS` | Other sites that may show the chat, comma separated. They can only call the chat endpoint |
-| `EMBEDDING_MODEL` | Local embedding model (default: `Xenova/multilingual-e5-small`, which understands Hindi and English). It must output 384 numbers. After a change, the next deploy rebuilds the index, uploaded documents included. Compare models with `npm run eval:search` |
+| `EMBEDDING_MODEL` | Local embedding model (recommended: `Xenova/multilingual-e5-small`, which understands Hindi and English and needs about 450 MB more memory; default when unset: `Xenova/all-MiniLM-L6-v2`). It must output 384 numbers. After a change, the next deploy rebuilds the index, uploaded documents included. Compare models with `npm run eval:search` |
 | `GITHUB_TOKEN` | Optional, raises GitHub API rate limits during sync |
 | `CHAT_RATE_LIMIT_PER_MIN` | Public chat rate limiting |
 | `MAX_UPLOAD_MB` | Document upload size cap |
@@ -114,9 +114,9 @@ right fact is in the top 4 results, before any LLM is involved. Measured on 26 D
 
 | Embedding model | English | Hindi | Hinglish | Peak memory |
 |---|---|---|---|---|
-| `all-MiniLM-L6-v2` (before) | 16/18 | 3/18 | 13/18 | about 300 MB |
+| `all-MiniLM-L6-v2` (default) | 16/18 | 3/18 | 13/18 | about 300 MB |
 | `paraphrase-multilingual-MiniLM-L12-v2` | 10/18 | 14/18 | 11/18 | not measured |
-| `multilingual-e5-small` (now) | 17/18 | 14/18 | 10/18 | about 750 MB |
+| `multilingual-e5-small` (recommended) | 17/18 | 14/18 | 10/18 | about 750 MB |
 
 ## 7. Database Setup / pgvector
 
