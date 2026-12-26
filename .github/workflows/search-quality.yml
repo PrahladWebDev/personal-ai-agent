@@ -1,0 +1,56 @@
+name: Search quality
+
+# Compares embedding models on database/seed/knowledge.json. Start it from the
+# Actions tab, or push a branch whose name starts with "search-".
+on:
+  workflow_dispatch:
+  push:
+    branches: ['search-**']
+
+permissions:
+  contents: read
+
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+      - run: npm ci
+      - run: npm test
+      - run: npm run eval:search
+  switch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      db:
+        image: ankane/pgvector
+        env: { POSTGRES_PASSWORD: x, POSTGRES_DB: t }
+        ports: ['5432:5432']
+        options: --health-cmd pg_isready --health-interval 5s --health-retries 10
+    env: { DATABASE_URL: 'postgresql://postgres:x@localhost:5432/t', JWT_SECRET: test, PGPASSWORD: x }
+    defaults: { run: { working-directory: backend } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: npm ci
+      - run: npm run migrate
+      - name: Index with the old model, as it is on the VPS now
+        run: |
+          EMBEDDING_MODEL=Xenova/all-MiniLM-L6-v2 npm run seed -- --skip-github
+          psql -h localhost -U postgres t -c "UPDATE document_chunks SET metadata = metadata - 'model'" -c "INSERT INTO document_chunks (content, embedding, source_type, visibility, metadata) SELECT 'Uploaded resume text', embedding, 'document', 'public', '{\"name\":\"Resume\"}' FROM document_chunks LIMIT 1" -c "CREATE TABLE before AS SELECT content, embedding FROM document_chunks"
+      - name: Same model again must change nothing
+        run: EMBEDDING_MODEL=Xenova/all-MiniLM-L6-v2 npm run seed -- --skip-github | grep reembedded
+      - name: Switch
+        run: |
+          npm run seed -- --skip-github | grep reembedded
+          psql -h localhost -U postgres t -c "SELECT metadata->>'model' AS model, source_type, count(*), count(*) FILTER (WHERE b.embedding = c.embedding) AS still_old FROM document_chunks c LEFT JOIN before b USING (content) GROUP BY 1,2 ORDER BY 2"

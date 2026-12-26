@@ -21,7 +21,7 @@ USER → Chat UI (Next.js) → Node/Express API → RAG retrieval
 
 - **PostgreSQL is the source of truth.** The LLM never invents facts — it only
   rephrases what retrieval hands it, and refuses when nothing relevant is found.
-- **Embeddings run locally** (`@xenova/transformers`, `all-MiniLM-L6-v2`, 384-dim)
+- **Embeddings run locally** (`@xenova/transformers`, `paraphrase-multilingual-MiniLM-L12-v2`, 384-dim)
   on the VPS CPU — no external embedding API, no per-embedding cost.
 - **Groq** handles chat generation only, via an `AIProvider` abstraction
   (`backend/src/ai/AIProvider.ts`) so another provider (OpenAI, Gemini, Ollama)
@@ -100,7 +100,7 @@ See `.env.example` for the full list. The important ones:
 | `GROQ_API_KEY` / `GROQ_MODEL` | Chat generation. Use a currently-supported model — check https://console.groq.com/docs/models rather than hardcoding one that may be deprecated. |
 | `GROQ_FALLBACK_MODELS` | Models to try, in order, when the main one is rate limited, retired or returns nothing |
 | `CHAT_EMBED_ORIGINS` | Other sites that may show the chat, comma separated. They can only call the chat endpoint |
-| `EMBEDDING_MODEL` | Local embedding model (default: `Xenova/all-MiniLM-L6-v2`) |
+| `EMBEDDING_MODEL` | Local embedding model (default: `Xenova/paraphrase-multilingual-MiniLM-L12-v2`, which understands Hindi and English). It must output 384 numbers. After a change, the next deploy rebuilds the index, uploaded documents included. Compare models with `npm run eval:search` |
 | `GITHUB_TOKEN` | Optional, raises GitHub API rate limits during sync |
 | `CHAT_RATE_LIMIT_PER_MIN` | Public chat rate limiting |
 | `MAX_UPLOAD_MB` | Document upload size cap |

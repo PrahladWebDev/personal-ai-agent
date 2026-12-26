@@ -1,5 +1,5 @@
 import { pool } from '../database/pool';
-import { indexKnowledgeItem } from './indexer';
+import { indexKnowledgeItem, reembedOldChunks } from './indexer';
 import * as kb from './knowledgeBase';
 
 /**
@@ -122,6 +122,7 @@ export async function reindexAllKnowledge(): Promise<{ indexed: Record<string, n
   counts.projects = projectCount;
 
   await removeOrphanedChunks();
+  counts.reembedded = await reembedOldChunks();
   return { indexed: counts };
 }
 
