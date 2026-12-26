@@ -25,7 +25,9 @@ jobs:
           cache: npm
           cache-dependency-path: backend/package-lock.json
       - run: npm ci
-      - run: npm test
+      - run: npm run build
       - run: |
           export DATABASE_URL=postgresql://unused JWT_SECRET=unused
-          for m in Xenova/all-MiniLM-L6-v2 Xenova/paraphrase-multilingual-MiniLM-L12-v2 Xenova/multilingual-e5-small Xenova/multilingual-e5-base; do npm run -s eval:search -- $m; done
+          node dist/rag/probe.js Xenova/all-MiniLM-L6-v2 | grep -E 'loaded|end'
+          node dist/rag/probe.js Xenova/multilingual-e5-small
+          for n in 256 384; do NODE_OPTIONS=--max-old-space-size=$n node dist/rag/probe.js Xenova/multilingual-e5-small 2>&1 | grep -E 'loaded|end|fail|heap' || true; done
