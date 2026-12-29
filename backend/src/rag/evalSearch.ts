@@ -34,6 +34,8 @@ const QUESTIONS: [string, string, string, string][] = [
   ['GrabVid', 'Is there a tool to download videos?', 'क्या वीडियो डाउनलोड करने का कोई टूल है?', 'video download karne ka tool hai kya?'],
   ['Tabkit', 'Which site has hundreds of free online tools?', 'सैकड़ों मुफ्त ऑनलाइन टूल वाली वेबसाइट कौन सी है?', 'free online tools wali website konsi hai?'],
   ['Random Person Picker', 'Which app picks a lucky draw winner?', 'लकी ड्रॉ का विजेता चुनने वाला ऐप कौन सा है?', 'lucky draw ka winner chunne wala app konsa hai?'],
+  ['Bareilly 3D', 'Did he build a 3D map of his home town?', 'क्या उन्होंने अपने शहर का 3D नक्शा बनाया है?', 'apne shehar ka 3d map banaya hai kya?'],
+  ['PDF Jugaad', 'How can I edit a PDF without uploading it anywhere?', 'बिना अपलोड किए PDF कैसे एडिट करूं?', 'pdf bina upload kiye kaise edit kare?'],
   ['About Me', 'Where is he from originally?', 'वे मूल रूप से कहां के रहने वाले हैं?', 'wo asal me kaha ka rehne wala hai?'],
   ['Career Goals', 'What kind of job is he looking for?', 'वे किस तरह की नौकरी ढूंढ रहे हैं?', 'usko kis type ki job chahiye?'],
   ['Education', 'Which university did he attend?', 'उन्होंने किस विश्वविद्यालय से पढ़ाई की?', 'usne konsi university se padhai ki?'],

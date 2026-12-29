@@ -390,6 +390,74 @@
   ],
   "projects": [
     {
+      "name": "Bareilly 3D",
+      "aliases": [
+        "bareilly 3d map",
+        "3d bareilly",
+        "my hometown bareilly",
+        "my-hometown-bareilly",
+        "3d city"
+      ],
+      "shortDescription": "Web App: his hometown Bareilly as a 3D world in the browser.",
+      "detailedDescription": "His home city rebuilt in the browser from open map and satellite data, so that anyone from Bareilly recognises it at once. Visitors can walk, drive, ride trains and fly, from Jhumka Tiraha in Bareilly to the lake at Nainital. It is a static site with no framework or backend, and it works on phones.",
+      "features": [
+        "More than 280,000 houses at their real positions on the real streets, with 84 places from Bareilly to Baheri, Nawabganj, Kathgodam and Nainital",
+        "Walk around as your own character and talk to people in Hindi or English; a selfie can become the character's face, and the photo never leaves the phone",
+        "Drive an auto, a bike, a car, UP Roadways buses or a JCB, by hand or on self drive",
+        "Trains on the mapped tracks with real stations, including a WAP-7, a Vande Bharat and the 105 km line from Bareilly Junction to Kathgodam",
+        "Fly a small plane, a passenger plane or a helicopter with autopilot, and land at Bareilly or Pantnagar airport",
+        "Nainital with its hills at their real heights, the lake, Mall Road, the ropeway and Tiffin Top",
+        "Day, evening and night, live weather, storms and festivals",
+        "Six graphics levels that adjust themselves, instanced drawing and hidden-house culling; a browser test runs before every deploy"
+      ],
+      "technologies": [
+        "Three.js",
+        "WebGL",
+        "GLSL",
+        "JavaScript",
+        "OpenStreetMap",
+        "Web Audio API",
+        "Playwright",
+        "Nginx",
+        "GitHub Actions"
+      ],
+      "githubUrl": "https://github.com/PrahladWebDev/my-hometown-bareilly",
+      "liveUrl": "https://bareilly.prahladsingh.in/",
+      "status": "completed"
+    },
+    {
+      "name": "PDF Jugaad",
+      "aliases": [
+        "pdf editor",
+        "pdfjugaad"
+      ],
+      "shortDescription": "Web App: a PDF editor that never uploads your files.",
+      "detailedDescription": "Most online PDF tools ask people to upload a PAN card or rent agreement to a server. PDF Jugaad does every job inside the browser, so the file never leaves the device. It edits, signs, shrinks and protects PDFs in Hindi and English, with no sign-up.",
+      "features": [
+        "Edits the text already in a PDF, in Hindi or English; after each edit the page is read back and redrawn, and an edit that changed anything else is redone another way or refused",
+        "Redaction that deletes the words instead of covering them, and finds Aadhaar, PAN, phone, email, UPI and card numbers",
+        "Compresses to a chosen size, such as under 100 KB for a government form",
+        "Reads scanned pages in Hindi and English (OCR) without sending them anywhere",
+        "Signatures that are drawn, typed or taken from a photo, plus form filling, page tools, comparing two files and converting to other formats",
+        "PDFium, qpdf and Tesseract run as WebAssembly in Web Workers, so the page stays responsive during heavy jobs",
+        "Tried on 1,175 public PDFs, many of them broken on purpose; 25 automated tests run before every deploy"
+      ],
+      "technologies": [
+        "Vue 3",
+        "Vite",
+        "WebAssembly",
+        "PDFium",
+        "pdf-lib",
+        "Tesseract.js",
+        "Web Workers",
+        "Nginx",
+        "GitHub Actions"
+      ],
+      "githubUrl": "https://github.com/PrahladWebDev/pdf-jugaad",
+      "liveUrl": "https://pdf.prahladsingh.in/",
+      "status": "completed"
+    },
+    {
       "name": "Ansuljhi",
       "shortDescription": "Web App: The World's Unsolved Files.",
       "detailedDescription": "Ansuljhi means unsolved. It is an archive of mysteries from India and around the world (Roopkund, Kuldhara, Dyatlov Pass, Roswell and more), each written up as a case file where every statement is marked as a fact, a witness account, a theory or speculation.",
@@ -1052,9 +1120,10 @@
       "shortDescription": "Web App: his portfolio, with games, articles and seven themes.",
       "detailedDescription": "His personal portfolio at prahladsingh.in, with project pages, a store section for his published apps, articles, a small game and seven themes.",
       "features": [
-        "Project, store, GitHub and article sections",
+        "Project, store, GitHub and article sections, with short demo videos of the featured projects",
         "Seven themes",
         "Bug Squash mini-game and a guestbook",
+        "A flying robot assistant that answers questions through this AI agent",
         "Automatic deploys with GitHub Actions"
       ],
       "technologies": [

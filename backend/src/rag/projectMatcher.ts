@@ -15,6 +15,14 @@ function namesFor(project: UnifiedProject): string[] {
   return Array.from(new Set(names.map(compact))).filter((name) => name.length >= 4);
 }
 
+/**
+ * Words that name a project but are also something else about him. "Is he from
+ * Bareilly?" is about his home town, "his bareilly site" is about Bareilly 3D.
+ */
+const AMBIGUOUS = ['bareilly', 'bareli', 'बरेली'];
+const ABOUT_A_PROJECT = /(^|[^\p{L}\p{N}])(3 ?d|map|model|project|site|website|web ?site|app|game|demo|link|code|repo|github|built|build|made|make|banaya|banayi|प्रोजेक्ट|वेबसाइट|साइट|ऐप|गेम|नक्शा|बनाया|बनाई)(?![\p{L}\p{N}])/iu;
+const isAmbiguous = (word: string) => AMBIGUOUS.some((name) => editDistance(word, name) <= 1);
+
 const allowedMistakes = (length: number) => (length < 6 ? 0 : length < 9 ? 1 : 2);
 
 /**
@@ -24,10 +32,13 @@ const allowedMistakes = (length: number) => (length < 6 ? 0 : length < 9 ? 1 : 2
  */
 export function matchProjects(question: string, projects: UnifiedProject[]): UnifiedProject[] {
   const words = question.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+  const skipAmbiguous = !ABOUT_A_PROJECT.test(question);
   const runs = new Set<string>();
   for (let start = 0; start < words.length; start++) {
     for (let size = 1; size <= 5 && start + size <= words.length; size++) {
-      runs.add(words.slice(start, start + size).join(''));
+      const run = words.slice(start, start + size);
+      if (skipAmbiguous && run.some(isAmbiguous)) continue;
+      runs.add(run.join(''));
     }
   }
 
