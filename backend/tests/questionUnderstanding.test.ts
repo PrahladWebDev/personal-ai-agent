@@ -78,6 +78,9 @@ describe('classifyIntent', () => {
     expect(intent('latst projct').wantsLatestProject).toBe(true);
     expect(intent('curent compny').wantsExperience).toBe(true);
     expect(intent('who is prahlad').isGeneralAbout).toBe(true);
+    for (const q of ['kya wo bareilly se hai?', 'is he from bareilly', 'क्या वे बरेली से हैं?', 'bareli ka hai kya', 'is he originally from up']) {
+      expect(intent(q).wantsPersonal).toBe(true);
+    }
   });
   it('reports when nothing matched', () => expect(intent('hmm ok').hasSignal).toBe(false));
 });

@@ -122,6 +122,9 @@ export function classifyIntent(rawQuestion: string, knownTechnologies: string[] 
 
   const wantsPersonal =
     isGeneralAbout ||
+    // Asking about his home town by name: "is he from bareilly", "kya wo bareilly se hai"
+    /\bbar[ei]+l+[iy]\b|\bbareilly\b|\bbhartaul\b|बरेली|भरतौल/i.test(rawQuestion) ||
+    /\b(is|was) (he|prahlad( singh)?)( originally)? from\b|\bbelongs? (to|from)\b|\boriginally\b|\bhome ?town\b/.test(q) ||
     /\bhobb(y|ies)\b|\binterests?\b|\binterested\b|\blanguages?\b|\blives?\b|\bfrom where\b|\bwhere\b.*\bfrom\b|\blocation\b|\bbased\b|\bhometown\b|\bnative\b|\bcity\b|\babout (him|you|yourself)\b|\bname\b|\bbiography\b|\bintroduc/.test(q);
 
   const wantsCareer =
